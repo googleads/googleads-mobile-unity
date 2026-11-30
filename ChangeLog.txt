@@ -1,6 +1,12 @@
 Google Mobile Ads Unity Plugin Change Log
 
 **************
+Version Next
+**************
+
+- Fixed a crash on iOS when accessing `AdError`, `LoadAdError`, `ResponseInfo`, or `AdapterResponseInfo` after the underlying native object was released.
+
+**************
 Version 11.7.0
 **************
 

@@ -14,43 +14,88 @@
 // limitations under the License.
 
 using System;
+using System.Threading;
 using GoogleMobileAds.Common;
 
 namespace GoogleMobileAds.iOS
 {
     internal class AdErrorClient : IAdErrorClient
     {
-        IntPtr error;
+        private IntPtr error;
 
         public AdErrorClient(IntPtr error)
         {
+            if (error != IntPtr.Zero)
+            {
+                Externs.GADURetainObject(error);
+            }
             this.error = error;
+        }
+
+        ~AdErrorClient()
+        {
+            IntPtr ptr = Interlocked.Exchange(ref this.error, IntPtr.Zero);
+            if (ptr != IntPtr.Zero)
+            {
+                Externs.GADUReleaseObject(ptr);
+            }
         }
 
         public int GetCode()
         {
-           return Externs.GADUGetAdErrorCode(error);
+            if (error == IntPtr.Zero)
+            {
+                return 0;
+            }
+            int code = Externs.GADUGetAdErrorCode(error);
+            GC.KeepAlive(this);
+            return code;
         }
 
         public string GetDomain()
         {
-            return Externs.GADUGetAdErrorDomain(error);
-
+            if (error == IntPtr.Zero)
+            {
+                return string.Empty;
+            }
+            string domain = Externs.GADUGetAdErrorDomain(error);
+            GC.KeepAlive(this);
+            return domain;
         }
 
         public string GetMessage()
         {
-            return Externs.GADUGetAdErrorMessage(error);
+            if (error == IntPtr.Zero)
+            {
+                return string.Empty;
+            }
+            string message = Externs.GADUGetAdErrorMessage(error);
+            GC.KeepAlive(this);
+            return message;
         }
 
         public IAdErrorClient GetCause()
         {
-            return new AdErrorClient(Externs.GADUGetAdErrorUnderLyingError(error));
+            if (error == IntPtr.Zero)
+            {
+                return null;
+            }
+            IntPtr underlyingError = Externs.GADUGetAdErrorUnderLyingError(error);
+            IAdErrorClient cause =
+                underlyingError == IntPtr.Zero ? null : new AdErrorClient(underlyingError);
+            GC.KeepAlive(this);
+            return cause;
         }
 
         public override string ToString()
         {
-            return Externs.GADUGetAdErrorDescription(error);
+            if (error == IntPtr.Zero)
+            {
+                return string.Empty;
+            }
+            string description = Externs.GADUGetAdErrorDescription(error);
+            GC.KeepAlive(this);
+            return description;
         }
     }
 }
