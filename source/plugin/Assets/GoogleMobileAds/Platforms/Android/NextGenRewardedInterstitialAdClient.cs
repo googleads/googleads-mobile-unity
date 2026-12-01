@@ -67,6 +67,7 @@ namespace GoogleMobileAds.Android
         public void LoadAd(string adUnitId, AdRequest request)
         {
             _adUnitId = adUnitId;
+            NextGenUtils.CrashIfSdkNotInitialized();
             _androidRewardedInterstitialAd
                 .Call("load", NextGenUtils.GetAdRequestJavaObject(request, adUnitId));
         }

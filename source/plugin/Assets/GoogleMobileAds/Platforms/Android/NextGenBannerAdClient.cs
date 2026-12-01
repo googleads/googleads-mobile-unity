@@ -87,6 +87,7 @@ namespace GoogleMobileAds.Android
         // Loads an ad.
         public virtual void LoadAd(AdRequest request)
         {
+            NextGenUtils.CrashIfSdkNotInitialized();
             this.bannerView.Call("load", NextGenUtils.GetBannerAdRequestJavaObject(
                                              this.adUnitId, request, this.adSize, _validAdSizes));
         }
