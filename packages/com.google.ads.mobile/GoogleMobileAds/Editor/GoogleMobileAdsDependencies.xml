@@ -27,12 +27,4 @@
       <swiftPackage name="GoogleMobileAds" replacesPod="Google-Mobile-Ads-SDK"/>
     </remoteSwiftPackage>
   </remoteSwiftPackages>
-
-  <iosPods>
-    <iosPod name="Google-Mobile-Ads-SDK" version="~> 13.12">
-      <sources>
-        <source>https://cdn.cocoapods.org/</source>
-      </sources>
-    </iosPod>
-  </iosPods>
 </dependencies>
