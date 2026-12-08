@@ -63,7 +63,6 @@
        }
        strongSelf.pictureInPictureAd = ad;
        strongSelf.pictureInPictureAd.delegate = strongSelf;
-       [strongSelf configurePaidEventHandler];
        if (strongSelf.adLoadedCallback) {
          strongSelf.adLoadedCallback(strongSelf.pipAdClient);
        }
@@ -138,6 +137,15 @@
   }
 }
 
+- (void)pictureInPictureAd:(nonnull GADPictureInPictureAd *)pictureInPictureAd
+    didRecordPaidEventWithAdValue:(nonnull GADAdValue *)value {
+  if (self.paidEventCallback) {
+    int64_t valueInMicros = [value.value decimalNumberByMultiplyingByPowerOf10:6].longLongValue;
+    self.paidEventCallback(self.pipAdClient, (int)value.precision, valueInMicros,
+                           [value.currencyCode cStringUsingEncoding:NSUTF8StringEncoding]);
+  }
+}
+
 - (void)pictureInPictureAdWillPresentScreen:
     (nonnull GADPictureInPictureAd *)pictureInPictureAd {
   if (GADUPluginUtil.pauseOnBackground) {
@@ -167,27 +175,6 @@
   if (self.adDidDismissFullScreenContentCallback) {
     self.adDidDismissFullScreenContentCallback(self.pipAdClient);
   }
-}
-
-// Configures the paid event handler for the Picture-in-Picture ad.
-- (void)configurePaidEventHandler {
-  __weak GADUPictureInPictureAd *weakSelf = self;
-  self.pictureInPictureAd.paidEventHandler =
-      ^void(GADAdValue *_Nonnull adValue) {
-        GADUPictureInPictureAd *strongSelf = weakSelf;
-        if (!strongSelf) {
-          return;
-        }
-        if (strongSelf.paidEventCallback) {
-          NSDecimalNumber *microValue =
-              [adValue.value decimalNumberByMultiplyingByPowerOf10:6];
-          int64_t valueInMicros = microValue.longLongValue;
-          strongSelf.paidEventCallback(
-              strongSelf.pipAdClient, (int)adValue.precision, valueInMicros,
-              [adValue.currencyCode
-                  cStringUsingEncoding:NSUTF8StringEncoding]);
-        }
-      };
 }
 
 @end

@@ -47,7 +47,6 @@
   }
   self.appOpenAd = appOpenAd;
   self.appOpenAd.fullScreenContentDelegate = self;
-  [self configurePaidEventHandler];
 }
 
 #if GMA_PREVIEW_FEATURES
@@ -141,6 +140,15 @@
   }
 }
 
+- (void)ad:(nonnull id<GADFullScreenPresentingAd>)ad
+    didRecordPaidEventWithAdValue:(nonnull GADAdValue *)value {
+  if (self.paidEventCallback) {
+    int64_t valueInMicros = [value.value decimalNumberByMultiplyingByPowerOf10:6].longLongValue;
+    self.paidEventCallback(self.appOpenAdClient, (int)value.precision, valueInMicros,
+                           [value.currencyCode cStringUsingEncoding:NSUTF8StringEncoding]);
+  }
+}
+
 - (void)adDidDismissFullScreenContent:(nonnull id<GADFullScreenPresentingAd>)ad {
   extern bool _didResignActive;
   if (_didResignActive) {
@@ -159,23 +167,6 @@
   if (self.adDidDismissFullScreenContentCallback) {
     self.adDidDismissFullScreenContentCallback(self.appOpenAdClient);
   }
-}
-
-// Helper method to configure the paid event handler for the app open ad.
-- (void)configurePaidEventHandler {
-  __weak GADUAppOpenAd *weakSelf = self;
-  self.appOpenAd.paidEventHandler = ^void(GADAdValue *_Nonnull adValue) {
-    GADUAppOpenAd *strongSelf = weakSelf;
-    if (!strongSelf) {
-      return;
-    }
-    if (strongSelf.paidEventCallback) {
-      int64_t valueInMicros = [adValue.value decimalNumberByMultiplyingByPowerOf10:6].longLongValue;
-      strongSelf.paidEventCallback(
-          strongSelf.appOpenAdClient, (int)adValue.precision, valueInMicros,
-          [adValue.currencyCode cStringUsingEncoding:NSUTF8StringEncoding]);
-    }
-  };
 }
 
 @end

@@ -175,20 +175,6 @@
   if (self.adLoadedCallback) {
     self.adLoadedCallback(self.nativeTemplateAdClient);
   }
-
-  __weak GADUNativeTemplateAd *weakSelf = self;
-  _nativeAd.paidEventHandler = ^void(GADAdValue *_Nonnull adValue) {
-    GADUNativeTemplateAd *strongSelf = weakSelf;
-    if (!strongSelf) {
-      return;
-    }
-    if (strongSelf.paidEventCallback) {
-      int64_t valueInMicros = [adValue.value decimalNumberByMultiplyingByPowerOf10:6].longLongValue;
-      strongSelf.paidEventCallback(
-          strongSelf.nativeTemplateAdClient, (int)adValue.precision, valueInMicros,
-          [adValue.currencyCode cStringUsingEncoding:NSUTF8StringEncoding]);
-    }
-  };
 }
 
 # pragma mark - GADNativeAdDelegate
@@ -201,6 +187,15 @@
 - (void)nativeAdDidRecordClick:(nonnull id)nativeAd {
   if (self.adDidRecordClickCallback) {
     self.adDidRecordClickCallback(self.nativeTemplateAdClient);
+  }
+}
+
+- (void)nativeAd:(nonnull GADNativeAd *)nativeAd
+    didRecordPaidEventWithAdValue:(nonnull GADAdValue *)value {
+  if (self.paidEventCallback) {
+    int64_t valueInMicros = [value.value decimalNumberByMultiplyingByPowerOf10:6].longLongValue;
+    self.paidEventCallback(self.nativeTemplateAdClient, (int)value.precision, valueInMicros,
+                           [value.currencyCode cStringUsingEncoding:NSUTF8StringEncoding]);
   }
 }
 
