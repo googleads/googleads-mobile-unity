@@ -27,25 +27,6 @@
   return self;
 }
 
-#if GMA_PREVIEW_FEATURES
-
-+ (BOOL)isPreloadedAdAvailable:(NSString *)adUnitID {
-  return [GAMInterstitialAd isPreloadedAdAvailable:adUnitID];
-}
-
-- (void)preloadedAdWithAdUnitID:(NSString *)adUnitID {
-  self.interstitialAd = [GAMInterstitialAd preloadedAdWithAdUnitID:adUnitID];
-  if (!self.interstitialAd) {
-    NSLog(@"Preloaded ad failed to load for ad unit ID: %@", adUnitID);
-    return;
-  }
-  self.interstitialAdGAM = (GAMInterstitialAd *)self.interstitialAd;
-  self.interstitialAd.fullScreenContentDelegate = self;
-  self.interstitialAdGAM.appEventDelegate = self;
-}
-
-#endif  // GMA_PREVIEW_FEATURES
-
 - (void)loadWithAdManagerAdUnitID:(nonnull NSString *)adUnitID
                           request:(nonnull GAMRequest *)request {
   __weak GAMUInterstitial *weakSelf = self;

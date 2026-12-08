@@ -16,6 +16,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 using UnityEngine;
 
 using GoogleMobileAds.Api;
@@ -158,15 +159,13 @@ namespace GoogleMobileAds.iOS
         // Verify if a rewarded ad is preloaded and available to show.
         public bool IsAdAvailable(string adUnitId)
         {
-            return Externs.GADURewardedIsPreloadedAdAvailable(adUnitId);
+            return false;
         }
 
         // Returns the next pre-loaded rewarded ad and null if no ad is available.
         public IRewardedAdClient PollAd(string adUnitId)
         {
-            this._adUnitId = adUnitId;
-            Externs.GADURewardedPreloadedAdWithAdUnitID(this.RewardedAdPtr, adUnitId);
-            return this;
+            return null;
         }
 
 #endif
@@ -224,11 +223,12 @@ namespace GoogleMobileAds.iOS
         public void Dispose()
         {
             this.DestroyRewardedAd();
-            if (this.rewardedAdClientPtr == IntPtr.Zero)
+            IntPtr clientPtr = Interlocked.Exchange(ref this.rewardedAdClientPtr, IntPtr.Zero);
+            if (clientPtr != IntPtr.Zero)
             {
-                return;
+                ((GCHandle)clientPtr).Free();
             }
-            ((GCHandle)this.rewardedAdClientPtr).Free();
+            GC.SuppressFinalize(this);
         }
 
         ~RewardedAdClient()

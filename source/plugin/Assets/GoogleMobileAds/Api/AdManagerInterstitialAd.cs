@@ -70,12 +70,19 @@ namespace GoogleMobileAds.Api.AdManager
                 return null;
             }
             var client = MobileAds.GetClientFactory().BuildAdManagerInterstitialClient();
-            if (client == null)
+            if (client == null || !client.IsAdAvailable(adUnitId))
             {
                 return null;
             }
             client.CreateInterstitialAd();
-            return new AdManagerInterstitialAd(client.PollAdManagerAd(adUnitId));
+            var polledClient = client.PollAdManagerAd(adUnitId);
+            if (polledClient == null)
+            {
+                client.DestroyInterstitial();
+                (client as IDisposable)?.Dispose();
+                return null;
+            }
+            return new AdManagerInterstitialAd(polledClient);
         }
 
 #endif  // GMA_PREVIEW_FEATURES
