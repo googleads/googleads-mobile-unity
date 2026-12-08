@@ -1775,13 +1775,38 @@ void GADUSetRequestConfigurationTestDeviceIdentifiers(const char **testDeviceIDs
   GADMobileAds.sharedInstance.requestConfiguration.testDeviceIdentifiers = testDeviceIDsArray;
 }
 
+/// Sets a deprecated NSNumber property on GADRequestConfiguration using KVC when the selector is
+/// still present in the linked GMA SDK version.
+static void GADUSetRequestConfigurationNumberPropertyIfSupported(NSString *_Nonnull propertyName,
+                                                                 NSString *_Nonnull setterName,
+                                                                 NSNumber *_Nullable value) {
+  GADRequestConfiguration *requestConfiguration = GADMobileAds.sharedInstance.requestConfiguration;
+  if ([requestConfiguration respondsToSelector:NSSelectorFromString(setterName)]) {
+    [requestConfiguration setValue:value forKey:propertyName];
+  }
+}
+
+/// Reads a deprecated NSNumber property from GADRequestConfiguration using KVC when the selector is
+/// still present in the linked GMA SDK version.
+static NSNumber *_Nullable GADUGetRequestConfigurationNumberPropertyIfSupported(
+    NSString *_Nonnull propertyName) {
+  GADRequestConfiguration *requestConfiguration = GADMobileAds.sharedInstance.requestConfiguration;
+  if (![requestConfiguration respondsToSelector:NSSelectorFromString(propertyName)]) {
+    return nil;
+  }
+  id value = [requestConfiguration valueForKey:propertyName];
+  return [value isKindOfClass:[NSNumber class]] ? value : nil;
+}
+
 void GADUSetRequestConfigurationTagForUnderAgeOfConsent(int tagForUnderAgeOfConsent) {
   switch (tagForUnderAgeOfConsent) {
     case kGADURequestConfigurationTagForUnderAgeOfConsentTrue:
-      GADMobileAds.sharedInstance.requestConfiguration.tagForUnderAgeOfConsent = @YES;
+      GADUSetRequestConfigurationNumberPropertyIfSupported(@"tagForUnderAgeOfConsent",
+                                                           @"setTagForUnderAgeOfConsent:", @YES);
       break;
     case kGADURequestConfigurationTagForUnderAgeOfConsentFalse:
-      GADMobileAds.sharedInstance.requestConfiguration.tagForUnderAgeOfConsent = @NO;
+      GADUSetRequestConfigurationNumberPropertyIfSupported(@"tagForUnderAgeOfConsent",
+                                                           @"setTagForUnderAgeOfConsent:", @NO);
       break;
     case kGADURequestConfigurationTagForUnderAgeOfConsentUnspecified:
       break;
@@ -1805,10 +1830,12 @@ void GADUSetRequestConfigurationAgeRestrictedTreatment(GADURequestConfigurationA
 void GADUSetRequestConfigurationTagForChildDirectedTreatment(int tagForChildDirectedTreatment) {
   switch (tagForChildDirectedTreatment) {
     case kGADURequestConfigurationTagForChildDirectedTreatmentTrue:
-      GADMobileAds.sharedInstance.requestConfiguration.tagForChildDirectedTreatment = @YES;
+      GADUSetRequestConfigurationNumberPropertyIfSupported(
+          @"tagForChildDirectedTreatment", @"setTagForChildDirectedTreatment:", @YES);
       break;
     case kGADURequestConfigurationTagForChildDirectedTreatmentFalse:
-      GADMobileAds.sharedInstance.requestConfiguration.tagForChildDirectedTreatment = @NO;
+      GADUSetRequestConfigurationNumberPropertyIfSupported(
+          @"tagForChildDirectedTreatment", @"setTagForChildDirectedTreatment:", @NO);
       break;
     case kGADURequestConfigurationTagForChildDirectedTreatmentUnspecified:
       break;
@@ -1846,7 +1873,7 @@ const char *GADUGetMaxAdContentRating() {
 
 /// Returns RequestConfiguration tag For Under Age Of Consent
 const int GADUGetRequestConfigurationTagForUnderAgeOfConsent() {
-  NSNumber *tag = GADMobileAds.sharedInstance.requestConfiguration.tagForUnderAgeOfConsent;
+  NSNumber *tag = GADUGetRequestConfigurationNumberPropertyIfSupported(@"tagForUnderAgeOfConsent");
   if (!tag) {
     return kGADURequestConfigurationTagForUnderAgeOfConsentUnspecified;
   }
@@ -1869,7 +1896,8 @@ const GADURequestConfigurationAgeRestrictedTreatment GADUGetRequestConfiguration
 
 /// Returns RequestConfiguration tag For Child Directed Treatment
 const int GADUGetRequestConfigurationTagForChildDirectedTreatment() {
-  NSNumber *tag = GADMobileAds.sharedInstance.requestConfiguration.tagForChildDirectedTreatment;
+  NSNumber *tag =
+      GADUGetRequestConfigurationNumberPropertyIfSupported(@"tagForChildDirectedTreatment");
   if (!tag) {
     return kGADURequestConfigurationTagForChildDirectedTreatmentUnspecified;
   }
