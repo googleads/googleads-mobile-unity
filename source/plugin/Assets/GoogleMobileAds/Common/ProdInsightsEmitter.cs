@@ -54,6 +54,8 @@ namespace GoogleMobileAds.Common
         public void Emit(Insight insight)
         {
             if (insight == null) return;
+            insight.ResponseInfoClientProvider = null;
+            insight.LoadAdErrorClientProvider = null;
             Enqueue(insight);
         }
 

@@ -249,6 +249,7 @@ namespace GoogleMobileAds.iOS
                 Name = Insight.CuiName.AdLoaded,
                 Format = RewardedFormat,
                 AdUnitId = client._adUnitId,
+                ResponseInfoClientProvider = client.GetResponseInfoClient,
             });
             if (client.OnAdLoaded != null)
             {
@@ -267,6 +268,8 @@ namespace GoogleMobileAds.iOS
                 Format = RewardedFormat,
                 AdUnitId = client._adUnitId,
                 Success = false,
+                LoadAdErrorClientProvider =
+                    () => error != IntPtr.Zero ? new LoadAdErrorClient(error) : null,
             });
             if (client.OnAdFailedToLoad != null)
             {

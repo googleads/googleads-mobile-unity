@@ -286,6 +286,28 @@ namespace GoogleMobileAds.Common
         // Any additional details about the insight.
         public string Details;
 
+        // The class name of the mediation adapter that served the ad, set on successful ad loads.
+        public string AdapterClassName;
+
+        // The mediation response ID of the loaded ad, set on successful ad loads.
+        public string MediationResponseId;
+
+        // Raw native ad load error code (such as '1' or '3'), set when an ad fails to load.
+        public string ErrorCode;
+
+        // Human-readable error message, set when an ad fails to load.
+        public string ErrorMessage;
+
+        // Optional lazy provider so native response info lookups run only when needed by an
+        // emitter; prod builds clear this delegate without invoking it to skip native calls.
+        [NonSerialized]
+        internal Func<IResponseInfoClient> ResponseInfoClientProvider;
+
+        // Optional lazy provider so native load error lookups run only when needed by an emitter;
+        // prod builds clear this delegate without invoking it to skip native calls.
+        [NonSerialized]
+        internal Func<ILoadAdErrorClient> LoadAdErrorClientProvider;
+
         // Returns a string representation of the insight.
         public override string ToString()
         {
@@ -295,7 +317,9 @@ namespace GoogleMobileAds.Common
                 "RequestAgent='{9}', AppVersionName='{10}', UnityVersion='{11}', " +
                 "OSVersion='{12}', DeviceModel='{13}', Tags='{14}', " +
                 "Tracing[OperationName='{15}', Id='{16}', ParentId='{17}', " +
-                "DurationMillis={18}, HasEnded={19}], Details='{20}']",
+                "DurationMillis={18}, HasEnded={19}], Details='{20}', " +
+                "AdapterClassName='{21}', MediationResponseId='{22}', " +
+                "ErrorCode='{23}', ErrorMessage='{24}']",
                 Name,
                 Success,
                 StartTimeEpochMillis,
@@ -316,7 +340,11 @@ namespace GoogleMobileAds.Common
                 Tracing != null ? Tracing.ParentId : "",
                 Tracing != null ? Tracing.DurationMillis : 0,
                 Tracing != null ? Tracing.HasEnded : false,
-                Details);
+                Details,
+                AdapterClassName,
+                MediationResponseId,
+                ErrorCode,
+                ErrorMessage);
         }
 
         // Returns a JSON string representation of the insight.

@@ -270,6 +270,15 @@ namespace GoogleMobileAds.Android
             return (int)(metrics.WidthPixels / metrics.Density);
         }
 
+        // Adds test request extras configured at app launch when populated.
+        internal static void PutTestLaunchExtras(AndroidJavaObject bundle)
+        {
+            foreach (KeyValuePair<string, string> entry in TestLaunchOptions.RequestExtras)
+            {
+                bundle.Call("putString", entry.Key, entry.Value);
+            }
+        }
+
         /// <summary>
         /// Converts the plugin AdRequest object to a native java proxy object for use by the sdk.
         /// </summary>
@@ -299,6 +308,7 @@ namespace GoogleMobileAds.Android
             {
                 bundle.Call("putString", entry.Key, entry.Value);
             }
+            PutTestLaunchExtras(bundle);
 
             bundle.Call("putString", "is_unity", "1");
 
@@ -374,6 +384,7 @@ namespace GoogleMobileAds.Android
             {
                 bundle.Call("putString", entry.Key, entry.Value);
             }
+            PutTestLaunchExtras(bundle);
 
             bundle.Call("putString", "is_unity", "1");
 
