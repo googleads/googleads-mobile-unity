@@ -299,10 +299,6 @@
   }
 }
 
-- (void)bannerViewWillDismissScreen:(GADBannerView *)bannerView {
-  // Callback is not forwarded to Unity.
-}
-
 - (void)bannerViewDidDismissScreen:(GADBannerView *)bannerView {
   if (self.didDismissCallback) {
     self.didDismissCallback(self.bannerClient);

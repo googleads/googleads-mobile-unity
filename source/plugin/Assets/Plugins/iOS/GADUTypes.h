@@ -306,9 +306,6 @@ typedef void (*GADUAdViewDidFailToReceiveAdWithErrorCallback)(GADUTypeBannerClie
 /// Callback for when a full screen view is about to be presented as a result of a banner click.
 typedef void (*GADUAdViewWillPresentScreenCallback)(GADUTypeBannerClientRef *bannerClient);
 
-/// Callback for when a full screen view is about to be dismissed.
-typedef void (*GADUAdViewWillDismissScreenCallback)(GADUTypeBannerClientRef *bannerClient);
-
 /// Callback for when a full screen view has just been dismissed.
 typedef void (*GADUAdViewDidDismissScreenCallback)(GADUTypeBannerClientRef *bannerClient);
 
