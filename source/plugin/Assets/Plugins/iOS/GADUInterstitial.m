@@ -47,7 +47,6 @@
   }
   self.interstitialAd = interstitialAd;
   self.interstitialAd.fullScreenContentDelegate = self;
-  [self configurePaidEventHandler];
 }
 #if GMA_PREVIEW_FEATURES
 
@@ -159,21 +158,13 @@
   }
 }
 
-/// Helper method to configure the paid event handler for the interstitial ad.
-- (void)configurePaidEventHandler {
-  __weak GADUInterstitial *weakSelf = self;
-  self.interstitialAd.paidEventHandler = ^void(GADAdValue *_Nonnull adValue) {
-    GADUInterstitial *strongSelf = weakSelf;
-    if (!strongSelf) {
-      return;
-    }
-    if (strongSelf.paidEventCallback) {
-      int64_t valueInMicros = [adValue.value decimalNumberByMultiplyingByPowerOf10:6].longLongValue;
-      strongSelf.paidEventCallback(
-          strongSelf.interstitialClient, (int)adValue.precision, valueInMicros,
-          [adValue.currencyCode cStringUsingEncoding:NSUTF8StringEncoding]);
-    }
-  };
+- (void)ad:(nonnull id<GADFullScreenPresentingAd>)ad
+    didRecordPaidEventWithAdValue:(nonnull GADAdValue *)value {
+  if (self.paidEventCallback) {
+    int64_t valueInMicros = [value.value decimalNumberByMultiplyingByPowerOf10:6].longLongValue;
+    self.paidEventCallback(self.interstitialClient, (int)value.precision, valueInMicros,
+                           [value.currencyCode cStringUsingEncoding:NSUTF8StringEncoding]);
+  }
 }
 
 @end
