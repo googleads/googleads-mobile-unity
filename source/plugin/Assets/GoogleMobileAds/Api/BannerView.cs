@@ -144,7 +144,7 @@ namespace GoogleMobileAds.Api
         {
             if (_client != null)
             {
-                _client.LoadAd(request);
+                _client.LoadAd(request ?? new AdRequest());
             }
         }
 

@@ -278,6 +278,7 @@ namespace GoogleMobileAds.Android
         public static AndroidJavaObject GetAdRequestJavaObject(AdRequest request,
                                                                string nativePluginVersion = null)
         {
+            request = request ?? new AdRequest();
             AndroidJavaObject adRequestBuilder = new AndroidJavaObject(AdRequestBuilderClassName);
             foreach (string keyword in request.Keywords)
             {

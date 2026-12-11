@@ -156,7 +156,7 @@ namespace GoogleMobileAds.Api
                     adLoadCallback(null, loadAdError);
                 });
             };
-            client.LoadAd(adUnitId, request);
+            client.LoadAd(adUnitId, request ?? new AdRequest());
         }
 
         /// <summary>
