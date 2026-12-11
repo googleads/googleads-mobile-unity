@@ -1,5 +1,12 @@
 Google Mobile Ads Unity Plugin Change Log
 
+************
+Version Next
+************
+
+- Added `SqueezebackAdOptions` API for configuring Squeezeback ad presentation.
+- Added support for Squeezeback ads.
+
 **************
 Version 11.7.0
 **************
