@@ -464,5 +464,60 @@ namespace GoogleMobileAds.Android {
         }
       }
     }
+
+    internal const string SdkNotInitializedMessage =
+        "MobileAds.Initialize() must be called before loading an ad.";
+
+    // Returns whether the Google Mobile Ads SDK has been initialized. Replaceable for testing.
+    internal static Func<bool> IsSdkInitialized = () => {
+      using (var mobileAdsClass = new AndroidJavaClass(MobileAdsClassName)) {
+        return mobileAdsClass.CallStatic<bool>("isInitialized");
+      }
+    };
+
+    // Crashes the app with the given message. Replaceable for testing.
+    internal static Action<string> Crash = CrashWithJavaException;
+
+    /// <summary>
+    /// Crashes the app if the Google Mobile Ads SDK has not been initialized.
+    /// </summary>
+    /// <remarks>
+    /// Call this before loading an ad. Otherwise, the Android SDK throws an exception that Unity
+    /// converts into an <see cref="AndroidJavaException"/> and only logs, so the app keeps running
+    /// without loading the ad.
+    /// </remarks>
+    internal static void CrashIfSdkNotInitialized() {
+      if (IsSdkInitialized()) {
+        return;
+      }
+      Debug.LogError(SdkNotInitializedMessage);
+      Crash(SdkNotInitializedMessage + "\n" + Environment.StackTrace);
+    }
+
+    /// <summary>
+    /// Crashes the app immediately with a Java <c>RuntimeException</c> with the given
+    /// <paramref name="message"/>.
+    /// </summary>
+    /// <remarks>
+    /// The exception is passed to the default uncaught exception handler, which reports a Java
+    /// crash and kills the process right away. This avoids a native crash
+    /// (<c>ForceCrash</c>), which stalls the app for several seconds while the system collects
+    /// native stack traces for every thread.
+    /// </remarks>
+    private static void CrashWithJavaException(string message) {
+      try {
+        using (var threadClass = new AndroidJavaClass("java.lang.Thread"))
+        using (var handler = threadClass.CallStatic<AndroidJavaObject>(
+                   "getDefaultUncaughtExceptionHandler"))
+        using (var currentThread = threadClass.CallStatic<AndroidJavaObject>("currentThread"))
+        using (var exception = new AndroidJavaObject("java.lang.RuntimeException", message)) {
+          if (handler != null) {
+            handler.Call("uncaughtException", currentThread, exception);
+          }
+        }
+      } catch (Exception crashException) {
+        Debug.LogException(crashException);
+      }
+    }
   }
 }
