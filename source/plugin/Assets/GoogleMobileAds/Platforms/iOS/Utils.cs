@@ -33,6 +33,7 @@ namespace GoogleMobileAds.iOS
         /// <param name="nativePluginVersion">the version string of the native plugin.</param>
         public static IntPtr BuildAdRequest(AdRequest request, string nativePluginVersion = null)
         {
+            request = request ?? new AdRequest();
             IntPtr requestPtr = Externs.GADUCreateRequest();
             Externs.GADUSetPlacementID(requestPtr, request.PlacementID);
             foreach (string keyword in request.Keywords)

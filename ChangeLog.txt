@@ -1,6 +1,13 @@
 Google Mobile Ads Unity Plugin Change Log
 
 **************
+Version Next
+**************
+
+- Fixed a `NullReferenceException` when passing a `null` `AdRequest` while loading ads.
+- Fixed `GetResponseInfo()` returning a non-null `ResponseInfo` when no response info is available.
+
+**************
 Version 11.7.0
 **************
 

@@ -118,7 +118,8 @@ namespace GoogleMobileAds.Api
         /// </summary>
         public ResponseInfo GetResponseInfo()
         {
-            return _client != null ? new ResponseInfo(_client.GetResponseInfoClient()) : null;
+            var responseInfoClient = _client != null ? _client.GetResponseInfoClient() : null;
+            return responseInfoClient != null ? new ResponseInfo(responseInfoClient) : null;
         }
 
         /// <summary>
@@ -144,7 +145,7 @@ namespace GoogleMobileAds.Api
         {
             if (_client != null)
             {
-                _client.LoadAd(request);
+                _client.LoadAd(request ?? new AdRequest());
             }
         }
 
