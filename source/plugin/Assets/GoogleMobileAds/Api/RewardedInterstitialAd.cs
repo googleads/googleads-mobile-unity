@@ -119,7 +119,7 @@ namespace GoogleMobileAds.Api
                     adLoadCallback(null, loadAdError);
                 });
             };
-            client.LoadAd(adUnitId, request);
+            client.LoadAd(adUnitId, request ?? new AdRequest());
         }
 
         /// <summary>
@@ -192,7 +192,8 @@ namespace GoogleMobileAds.Api
         /// </summary>
         public ResponseInfo GetResponseInfo()
         {
-            return _client == null ? null : new ResponseInfo(_client.GetResponseInfoClient());
+            var responseInfoClient = _client != null ? _client.GetResponseInfoClient() : null;
+            return responseInfoClient != null ? new ResponseInfo(responseInfoClient) : null;
         }
 
         private void RegisterAdEvents()

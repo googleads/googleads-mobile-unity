@@ -114,7 +114,7 @@ namespace GoogleMobileAds.Api
                 var loadAdError = new LoadAdError(error.LoadAdErrorClient);
                 MobileAds.RaiseAction(() => { adLoadCallback(null, loadAdError); });
             };
-            client.Load(adUnitId, request, options);
+            client.Load(adUnitId, request ?? new AdRequest(), options);
         }
 
         /// <summary>
@@ -271,7 +271,8 @@ namespace GoogleMobileAds.Api
         /// </returns>
         public ResponseInfo GetResponseInfo()
         {
-            return _client != null ? new ResponseInfo(_client.GetResponseInfoClient()) : null;
+            var responseInfoClient = _client != null ? _client.GetResponseInfoClient() : null;
+            return responseInfoClient != null ? new ResponseInfo(responseInfoClient) : null;
         }
 
         /// <summary>

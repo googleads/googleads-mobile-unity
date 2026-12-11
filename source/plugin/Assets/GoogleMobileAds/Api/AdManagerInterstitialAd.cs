@@ -109,7 +109,7 @@ namespace GoogleMobileAds.Api.AdManager
                     adLoadCallback(null, loadAdError);
                 });
             };
-            client.LoadAd(adUnitId, request);
+            client.LoadAd(adUnitId, request ?? new AdRequest());
         }
 
         protected internal override void RegisterAdEvents()
