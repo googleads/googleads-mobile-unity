@@ -114,7 +114,7 @@ namespace GoogleMobileAds.Api
                 var loadAdError = new LoadAdError(error.LoadAdErrorClient);
                 MobileAds.RaiseAction(() => { adLoadCallback(null, loadAdError); });
             };
-            client.Load(adUnitId, request, options);
+            client.Load(adUnitId, request ?? new AdRequest(), options);
         }
 
         /// <summary>

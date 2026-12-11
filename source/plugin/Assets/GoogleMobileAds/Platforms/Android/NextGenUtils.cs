@@ -158,6 +158,7 @@ namespace GoogleMobileAds.Android {
     /// </summary>
     /// <param name="AdRequest">the AdRequest from the unity plugin.</param>
     public static AndroidJavaObject GetAdRequestJavaObject(AdRequest request, string adUnitId) {
+      request = request ?? new AdRequest();
       AndroidJavaObject adRequestBuilder =
           new AndroidJavaObject(AdRequestBuilderClassName, adUnitId);
       foreach (string keyword in request.Keywords) {
@@ -186,6 +187,7 @@ namespace GoogleMobileAds.Android {
     public static AndroidJavaObject GetBannerAdRequestJavaObject(string adUnitId, AdRequest request,
                                                                  AdSize adSize = null,
                                                                  List<AdSize> adSizes = null) {
+      request = request ?? new AdRequest();
       AndroidJavaObject adSizeObject = null;
       if (adSizes != null && adSizes.Count > 0) {
         AndroidJavaObject adSizeArrayList = new AndroidJavaObject(ArrayListClassName);
@@ -225,6 +227,7 @@ namespace GoogleMobileAds.Android {
     /// <param name="request">the AdRequest from the unity plugin.</param>
     public static AndroidJavaObject GetPictureInPictureAdRequestJavaObject(string adUnitId,
                                                                           AdRequest request) {
+      request = request ?? new AdRequest();
       AndroidJavaObject pipAdRequestBuilder =
           new AndroidJavaObject(PictureInPictureAdRequestBuilderClassName, adUnitId);
       foreach (string keyword in request.Keywords) {
@@ -265,6 +268,7 @@ namespace GoogleMobileAds.Android {
     public static AndroidJavaObject GetNativeAdRequestJavaObject(
         string adUnitId, AdRequest request, NativeAdOptions nativeAdOptions,
         bool disableImageDownloading, string nativePluginVersion = null) {
+      request = request ?? new AdRequest();
       AndroidJavaClass nativeAdTypeClass = new AndroidJavaClass(NativeAdTypeClassName);
       AndroidJavaObject nativeTypeNative = nativeAdTypeClass.GetStatic<AndroidJavaObject>("NATIVE");
 
