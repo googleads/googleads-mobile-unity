@@ -22,11 +22,7 @@
 @interface GAMUBanner () <GADBannerViewDelegate, GADAppEventDelegate>
 @end
 
-@implementation GAMUBanner {
-  // Keep a reference to the error objects so references to Unity-level
-  // ResponseInfo object are not released until the ad object is released.
-  NSError *_lastLoadError;
-}
+@implementation GAMUBanner
 
 - (nonnull instancetype)initWithAdManagerBannerClientReference:
                             (_Nonnull GAMUTypeBannerClientRef *_Nonnull)bannerClient

@@ -5,6 +5,7 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/UIKit.h>
 
+#import "GADUObjectCache.h"
 #import "GADUPluginUtil.h"
 
 @interface GADUBanner () <GADBannerViewDelegate>
@@ -17,11 +18,7 @@
 
 @end
 
-@implementation GADUBanner {
-  // Keep a reference to the error objects so references to Unity-level
-  // ResponseInfo object are not released until the ad object is released.
-  NSError *_lastLoadError;
-}
+@implementation GADUBanner
 
 - (id)initWithBannerClientReference:(GADUTypeBannerClientRef *)bannerClient
                            adUnitID:(NSString *)adUnitID
@@ -287,9 +284,13 @@
 }
 
 - (void)bannerView:(GADBannerView *)view didFailToReceiveAdWithError:(NSError *)error {
-  if (self.adFailedCallback) {
-    _lastLoadError = error;
-    self.adFailedCallback(self.bannerClient, (__bridge GADUTypeErrorRef)error);
+  GADUBanner *strongSelf = self;
+  if (strongSelf.adFailedCallback) {
+    if (error) {
+      GADUObjectCache *cache = GADUObjectCache.sharedInstance;
+      cache[error.gadu_referenceKey] = error;
+    }
+    strongSelf.adFailedCallback(strongSelf.bannerClient, (__bridge GADUTypeErrorRef)error);
   }
 }
 

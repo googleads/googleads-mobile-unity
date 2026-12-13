@@ -5,6 +5,7 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/UIKit.h>
 
+#import "GADUObjectCache.h"
 #import "GADUPluginUtil.h"
 #import "UnityInterface.h"
 
@@ -12,9 +13,8 @@
 @end
 
 @implementation GADURewardedAd {
-  // Keep a reference to the error objects so references to Unity-level
-  // ResponseInfo object are not released until the ad object is released.
-  NSError *_lastLoadError;
+  // Keep a reference to the error object so references to Unity-level
+  // AdError objects are not released until the ad object is released.
   NSError *_lastPresentError;
   BOOL _adDidDismissCallbackDeferred;
 }
@@ -78,7 +78,10 @@
                   }
                   if (error || !rewardedAd) {
                     if (strongSelf.adFailedToLoadCallback) {
-                      strongSelf->_lastLoadError = error;
+                      if (error) {
+                        GADUObjectCache *cache = GADUObjectCache.sharedInstance;
+                        cache[error.gadu_referenceKey] = error;
+                      }
                       strongSelf.adFailedToLoadCallback(strongSelf.rewardedAdClient,
                                                         (__bridge GADUTypeErrorRef)error);
                     }

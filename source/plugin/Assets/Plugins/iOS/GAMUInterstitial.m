@@ -5,6 +5,7 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/UIKit.h>
 
+#import "GADUObjectCache.h"
 #import "GADUPluginUtil.h"
 #import "GAMUInterstitial.h"
 #import "UnityInterface.h"
@@ -14,9 +15,8 @@
 @end
 
 @implementation GAMUInterstitial {
-  // Keep a reference to the error objects so references to Unity-level ResponseInfo object are not
+  // Keep a reference to the error object so references to Unity-level AdError objects are not
   // released until the ad object is released.
-  NSError *_lastLoadError;
   NSError *_lastPresentError;
 }
 
@@ -74,7 +74,10 @@
         }
         if (error || !interstitialAd) {
           if (strongSelf.adFailedToLoadCallback) {
-            _lastLoadError = error;
+            if (error) {
+              GADUObjectCache *cache = GADUObjectCache.sharedInstance;
+              cache[error.gadu_referenceKey] = error;
+            }
             strongSelf.adFailedToLoadCallback(strongSelf.interstitialClient,
                                               (__bridge GADUTypeErrorRef)error);
           }

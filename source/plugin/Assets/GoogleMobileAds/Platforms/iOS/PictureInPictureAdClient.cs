@@ -15,6 +15,7 @@
 
 using System;
 using System.Runtime.InteropServices;
+using System.Threading;
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Common;
 
@@ -96,8 +97,11 @@ namespace GoogleMobileAds.iOS
             }
             set
             {
-                Externs.GADURelease(this._pictureInPictureAdPtr);
-                this._pictureInPictureAdPtr = value;
+                IntPtr oldPtr = Interlocked.Exchange(ref this._pictureInPictureAdPtr, value);
+                if (oldPtr != IntPtr.Zero)
+                {
+                    Externs.GADURelease(oldPtr);
+                }
             }
         }
 
@@ -151,8 +155,12 @@ namespace GoogleMobileAds.iOS
 
         public void Destroy()
         {
-            Externs.GADUDestroyPictureInPictureAd(this.PictureInPictureAdPtr);
-            this.PictureInPictureAdPtr = IntPtr.Zero;
+            IntPtr adPtr = Interlocked.Exchange(ref this._pictureInPictureAdPtr, IntPtr.Zero);
+            if (adPtr != IntPtr.Zero)
+            {
+                Externs.GADUDestroyPictureInPictureAd(adPtr);
+                Externs.GADURelease(adPtr);
+            }
         }
 
         public string GetAdUnitID()
@@ -177,12 +185,13 @@ namespace GoogleMobileAds.iOS
         public void Dispose()
         {
             this.Destroy();
-            if (this._pictureInPictureAdClientPtr == IntPtr.Zero)
+            IntPtr clientPtr = Interlocked.Exchange(
+                ref this._pictureInPictureAdClientPtr, IntPtr.Zero);
+            if (clientPtr != IntPtr.Zero)
             {
-                return;
+                ((GCHandle)clientPtr).Free();
             }
-            ((GCHandle)this._pictureInPictureAdClientPtr).Free();
-            this._pictureInPictureAdClientPtr = IntPtr.Zero;
+            GC.SuppressFinalize(this);
         }
 
         ~PictureInPictureAdClient()
@@ -228,17 +237,30 @@ namespace GoogleMobileAds.iOS
                 IntPtrToPictureInPictureAdClient(pipAdClient);
             if (client == null)
             {
+                Externs.GADURelease(error);
                 return;
             }
-            client.EmitInsight(Insight.CuiName.AdLoaded, success: false);
-            if (client.OnAdFailedToLoad != null)
+            LoadAdErrorClient loadAdErrorClient = new LoadAdErrorClient(error);
+            try
             {
-                LoadAdErrorClientEventArgs args =
-                    new LoadAdErrorClientEventArgs()
+                client.EmitInsight(Insight.CuiName.AdLoaded, success: false);
+                if (client.OnAdFailedToLoad != null)
                 {
-                    LoadAdErrorClient = new LoadAdErrorClient(error),
-                };
-                client.OnAdFailedToLoad.Invoke(args);
+                    LoadAdErrorClientEventArgs args =
+                        new LoadAdErrorClientEventArgs()
+                    {
+                        LoadAdErrorClient = loadAdErrorClient,
+                    };
+                    client.OnAdFailedToLoad.Invoke(args);
+                }
+                else
+                {
+                    loadAdErrorClient.Dispose();
+                }
+            }
+            finally
+            {
+                client.Dispose();
             }
         }
 

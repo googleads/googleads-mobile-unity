@@ -5,6 +5,7 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <UIKit/UIKit.h>
 
+#import "GADUObjectCache.h"
 #import "GADUPluginUtil.h"
 #import "UnityInterface.h"
 
@@ -12,7 +13,6 @@
 @end
 
 @implementation GADUPictureInPictureAd {
-  NSError *_lastLoadError;
   NSError *_lastPresentError;
   BOOL _adDidDismissCallbackDeferred;
 }
@@ -55,7 +55,8 @@
        }
        if (error) {
          if (strongSelf.adFailedToLoadCallback) {
-           strongSelf->_lastLoadError = error;
+           GADUObjectCache *cache = GADUObjectCache.sharedInstance;
+           cache[error.gadu_referenceKey] = error;
            strongSelf.adFailedToLoadCallback(strongSelf.pipAdClient,
                                              (__bridge GADUTypeErrorRef)error);
          }

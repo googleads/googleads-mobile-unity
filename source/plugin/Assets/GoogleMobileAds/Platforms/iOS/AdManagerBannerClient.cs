@@ -332,6 +332,12 @@ namespace GoogleMobileAds.iOS
                 IntPtr bannerClient, IntPtr error)
         {
             AdManagerBannerClient client = IntPtrToBannerClient(bannerClient);
+            if (client == null)
+            {
+                Externs.GADURelease(error);
+                return;
+            }
+            LoadAdErrorClient loadAdErrorClient = new LoadAdErrorClient(error);
             client._insightsEmitter.Emit(new Insight()
             {
                 Name = Insight.CuiName.AdLoaded,
@@ -343,9 +349,13 @@ namespace GoogleMobileAds.iOS
             {
                 LoadAdErrorClientEventArgs args = new LoadAdErrorClientEventArgs()
                 {
-                    LoadAdErrorClient = new LoadAdErrorClient(error)
+                    LoadAdErrorClient = loadAdErrorClient
                 };
                 client.OnAdFailedToLoad(args);
+            }
+            else
+            {
+                loadAdErrorClient.Dispose();
             }
         }
 

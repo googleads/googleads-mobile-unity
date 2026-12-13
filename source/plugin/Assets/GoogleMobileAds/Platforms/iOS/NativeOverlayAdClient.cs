@@ -16,6 +16,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 using UnityEngine;
 
 using GoogleMobileAds.Api;
@@ -91,8 +92,11 @@ namespace GoogleMobileAds.iOS
 
             set
             {
-                Externs.GADURelease(this.nativePtr);
-                this.nativePtr = value;
+                IntPtr oldPtr = Interlocked.Exchange(ref this.nativePtr, value);
+                if (oldPtr != IntPtr.Zero)
+                {
+                    Externs.GADURelease(oldPtr);
+                }
             }
         }
 
@@ -200,14 +204,23 @@ namespace GoogleMobileAds.iOS
         // Destroys the native overlay ad.
         public void DestroyAd()
         {
-            Externs.GADUDestroyNativeTemplateAd(this.NativePtr);
-            this.nativePtr = IntPtr.Zero;
+            IntPtr adPtr = Interlocked.Exchange(ref this.nativePtr, IntPtr.Zero);
+            if (adPtr != IntPtr.Zero)
+            {
+                Externs.GADUDestroyNativeTemplateAd(adPtr);
+                Externs.GADURelease(adPtr);
+            }
         }
 
         public void Dispose()
         {
             this.DestroyAd();
-            ((GCHandle)this.nativeClientPtr).Free();
+            IntPtr clientPtr = Interlocked.Exchange(ref this.nativeClientPtr, IntPtr.Zero);
+            if (clientPtr != IntPtr.Zero)
+            {
+                ((GCHandle)clientPtr).Free();
+            }
+            GC.SuppressFinalize(this);
         }
 
         ~NativeOverlayAdClient()
@@ -238,20 +251,37 @@ namespace GoogleMobileAds.iOS
         private static void NativeFailedToLoadCallback(IntPtr nativeClient, IntPtr error)
         {
             NativeOverlayAdClient client = IntPtrToNativeClient(nativeClient);
-            client._insightsEmitter.Emit(new Insight()
+            if (client == null)
             {
-                Name = Insight.CuiName.AdLoaded,
-                Format = NativeFormat,
-                AdUnitId = client._adUnitId,
-                Success = false,
-            });
-            if (client.OnAdFailedToLoad != null)
+                Externs.GADURelease(error);
+                return;
+            }
+            LoadAdErrorClient loadAdErrorClient = new LoadAdErrorClient(error);
+            try
             {
-                LoadAdErrorClientEventArgs args = new LoadAdErrorClientEventArgs()
+                client._insightsEmitter.Emit(new Insight()
                 {
-                    LoadAdErrorClient = new LoadAdErrorClient(error)
-                };
-                client.OnAdFailedToLoad(args);
+                    Name = Insight.CuiName.AdLoaded,
+                    Format = NativeFormat,
+                    AdUnitId = client._adUnitId,
+                    Success = false,
+                });
+                if (client.OnAdFailedToLoad != null)
+                {
+                    LoadAdErrorClientEventArgs args = new LoadAdErrorClientEventArgs()
+                    {
+                        LoadAdErrorClient = loadAdErrorClient
+                    };
+                    client.OnAdFailedToLoad(args);
+                }
+                else
+                {
+                    loadAdErrorClient.Dispose();
+                }
+            }
+            finally
+            {
+                client.Dispose();
             }
         }
 

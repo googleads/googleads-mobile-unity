@@ -20,37 +20,48 @@ namespace GoogleMobileAds.iOS
 {
     internal class AdErrorClient : IAdErrorClient
     {
-        IntPtr error;
+        private readonly IntPtr _error;
+        private readonly object _owner;
 
-        public AdErrorClient(IntPtr error)
+        public AdErrorClient(IntPtr error, object owner = null)
         {
-            this.error = error;
+            _error = error;
+            _owner = owner;
         }
 
         public int GetCode()
         {
-           return Externs.GADUGetAdErrorCode(error);
+            int code = Externs.GADUGetAdErrorCode(_error);
+            GC.KeepAlive(_owner);
+            return code;
         }
 
         public string GetDomain()
         {
-            return Externs.GADUGetAdErrorDomain(error);
-
+            string domain = Externs.GADUGetAdErrorDomain(_error);
+            GC.KeepAlive(_owner);
+            return domain;
         }
 
         public string GetMessage()
         {
-            return Externs.GADUGetAdErrorMessage(error);
+            string message = Externs.GADUGetAdErrorMessage(_error);
+            GC.KeepAlive(_owner);
+            return message;
         }
 
         public IAdErrorClient GetCause()
         {
-            return new AdErrorClient(Externs.GADUGetAdErrorUnderLyingError(error));
+            IntPtr causePtr = Externs.GADUGetAdErrorUnderLyingError(_error);
+            GC.KeepAlive(_owner);
+            return new AdErrorClient(causePtr, _owner);
         }
 
         public override string ToString()
         {
-            return Externs.GADUGetAdErrorDescription(error);
+            string description = Externs.GADUGetAdErrorDescription(_error);
+            GC.KeepAlive(_owner);
+            return description;
         }
     }
 }

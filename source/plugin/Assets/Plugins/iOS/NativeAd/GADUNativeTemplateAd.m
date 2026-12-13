@@ -1,4 +1,5 @@
 #import "GADUNativeTemplateAd.h"
+#import "GADUObjectCache.h"
 #import "GADUPluginUtil.h"
 
 @interface GADUNativeTemplateAd () <GADAdLoaderDelegate,
@@ -17,10 +18,11 @@
   GADAdPosition _adPosition;
   /// Defines where the ad should be positioned on the screen with a CGPoint.
   CGPoint _customAdPosition;
-  /// Keep a reference to the error objects so references to Unity-level
-  /// ResponseInfo object are not released until the ad object is released.
-  NSError *_lastLoadError;
-  NSError *_lastPresentError;
+}
+
+- (void)dealloc {
+  _adLoader.delegate = nil;
+  _nativeAd.delegate = nil;
 }
 
 - (nonnull instancetype)initWithNativeTemplateAdClientReference:
@@ -161,9 +163,14 @@
 
 # pragma mark - GADAdLoaderDelegate
 - (void)adLoader:(GADAdLoader *)adLoader didFailToReceiveAdWithError:(NSError *)error {
-  if (self.adFailedToLoadCallback) {
-    _lastLoadError = error;
-    self.adFailedToLoadCallback(self.nativeTemplateAdClient, (__bridge GADUTypeErrorRef)error);
+  GADUNativeTemplateAd *strongSelf = self;
+  if (strongSelf.adFailedToLoadCallback) {
+    if (error) {
+      GADUObjectCache *cache = GADUObjectCache.sharedInstance;
+      cache[error.gadu_referenceKey] = error;
+    }
+    strongSelf.adFailedToLoadCallback(strongSelf.nativeTemplateAdClient,
+                                      (__bridge GADUTypeErrorRef)error);
   }
 }
 

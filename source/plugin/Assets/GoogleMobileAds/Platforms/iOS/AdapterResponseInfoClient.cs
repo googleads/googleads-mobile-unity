@@ -22,21 +22,27 @@ namespace GoogleMobileAds.iOS
 {
     internal class AdapterResponseInfoClient : IAdapterResponseInfoClient
     {
-        private IntPtr _adapterResponseInfoPtr;
+        private readonly IntPtr _adapterResponseInfoPtr;
+        private readonly object _owner;
 
-        internal AdapterResponseInfoClient(IntPtr adapterResponseInfoPtr)
+        internal AdapterResponseInfoClient(IntPtr adapterResponseInfoPtr, object owner = null)
         {
             _adapterResponseInfoPtr = adapterResponseInfoPtr;
+            _owner = owner;
         }
 
         public string AdapterClassName
         {
             get
             {
-                return _adapterResponseInfoPtr == IntPtr.Zero
-                        ? string.Empty
-                        : Externs.GADUAdapterResponseInfoAdNetworkClassName(
-                            _adapterResponseInfoPtr);
+                if (_adapterResponseInfoPtr == IntPtr.Zero)
+                {
+                    return string.Empty;
+                }
+                string className = Externs.GADUAdapterResponseInfoAdNetworkClassName(
+                    _adapterResponseInfoPtr);
+                GC.KeepAlive(_owner);
+                return className;
             }
         }
 
@@ -44,9 +50,14 @@ namespace GoogleMobileAds.iOS
         {
             get
             {
-                return _adapterResponseInfoPtr == IntPtr.Zero
-                        ? string.Empty
-                        : Externs.GADUAdapterResponseInfoAdSourceID(_adapterResponseInfoPtr);
+                if (_adapterResponseInfoPtr == IntPtr.Zero)
+                {
+                    return string.Empty;
+                }
+                string adSourceId = Externs.GADUAdapterResponseInfoAdSourceID(
+                    _adapterResponseInfoPtr);
+                GC.KeepAlive(_owner);
+                return adSourceId;
             }
         }
 
@@ -54,9 +65,14 @@ namespace GoogleMobileAds.iOS
         {
             get
             {
-                return _adapterResponseInfoPtr == IntPtr.Zero
-                        ? string.Empty
-                        : Externs.GADUAdapterResponseInfoAdSourceName(_adapterResponseInfoPtr);
+                if (_adapterResponseInfoPtr == IntPtr.Zero)
+                {
+                    return string.Empty;
+                }
+                string adSourceName = Externs.GADUAdapterResponseInfoAdSourceName(
+                    _adapterResponseInfoPtr);
+                GC.KeepAlive(_owner);
+                return adSourceName;
             }
         }
 
@@ -64,10 +80,14 @@ namespace GoogleMobileAds.iOS
         {
             get
             {
-                return _adapterResponseInfoPtr == IntPtr.Zero
-                        ? string.Empty
-                        : Externs.GADUAdapterResponseInfoAdSourceInstanceID(
-                            _adapterResponseInfoPtr);
+                if (_adapterResponseInfoPtr == IntPtr.Zero)
+                {
+                    return string.Empty;
+                }
+                string instanceId = Externs.GADUAdapterResponseInfoAdSourceInstanceID(
+                    _adapterResponseInfoPtr);
+                GC.KeepAlive(_owner);
+                return instanceId;
             }
         }
 
@@ -75,10 +95,14 @@ namespace GoogleMobileAds.iOS
         {
             get
             {
-                return _adapterResponseInfoPtr == IntPtr.Zero
-                        ? string.Empty
-                        : Externs.GADUAdapterResponseInfoAdSourceInstanceName(
-                            _adapterResponseInfoPtr);
+                if (_adapterResponseInfoPtr == IntPtr.Zero)
+                {
+                    return string.Empty;
+                }
+                string instanceName = Externs.GADUAdapterResponseInfoAdSourceInstanceName(
+                    _adapterResponseInfoPtr);
+                GC.KeepAlive(_owner);
+                return instanceName;
             }
         }
 
@@ -86,9 +110,13 @@ namespace GoogleMobileAds.iOS
         {
             get
             {
-                return _adapterResponseInfoPtr == IntPtr.Zero
-                        ? 0
-                        : Externs.GADUAdapterResponseInfoLatency(_adapterResponseInfoPtr);
+                if (_adapterResponseInfoPtr == IntPtr.Zero)
+                {
+                    return 0;
+                }
+                long latency = Externs.GADUAdapterResponseInfoLatency(_adapterResponseInfoPtr);
+                GC.KeepAlive(_owner);
+                return latency;
             }
         }
 
@@ -112,6 +140,7 @@ namespace GoogleMobileAds.iOS
                             _adapterResponseInfoPtr, key);
                     dict.Add(key, val);
                 }
+                GC.KeepAlive(_owner);
                 return dict;
             }
         }
@@ -125,15 +154,21 @@ namespace GoogleMobileAds.iOS
                     return null;
                 }
                 IntPtr adError = Externs.GADUAdapterResponseInfoAdError(_adapterResponseInfoPtr);
-                return adError == IntPtr.Zero ? null : new AdErrorClient(adError);
+                GC.KeepAlive(_owner);
+                return adError == IntPtr.Zero ? null : new AdErrorClient(adError, _owner);
             }
         }
 
         public override string ToString()
         {
-            return _adapterResponseInfoPtr == IntPtr.Zero
-                    ? string.Empty
-                    : Externs.GADUAdapterResponseInfoDescription(_adapterResponseInfoPtr);
+            if (_adapterResponseInfoPtr == IntPtr.Zero)
+            {
+                return string.Empty;
+            }
+            string description = Externs.GADUAdapterResponseInfoDescription(
+                _adapterResponseInfoPtr);
+            GC.KeepAlive(_owner);
+            return description;
         }
     }
 }

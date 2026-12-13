@@ -14,45 +14,73 @@
 // limitations under the License.
 
 using System;
+using System.Threading;
 using GoogleMobileAds.Common;
 
 namespace GoogleMobileAds.iOS
 {
-    internal class LoadAdErrorClient : ILoadAdErrorClient
+    internal class LoadAdErrorClient : ILoadAdErrorClient, IDisposable
     {
-        IntPtr error;
+        private IntPtr _error;
+
         public LoadAdErrorClient(IntPtr error)
         {
-            this.error = error;
+            _error = error;
         }
+
         public int GetCode()
         {
-           return Externs.GADUGetAdErrorCode(error);
+            int code = Externs.GADUGetAdErrorCode(_error);
+            GC.KeepAlive(this);
+            return code;
         }
+
         public string GetDomain()
         {
-            return Externs.GADUGetAdErrorDomain(error);
-
+            string domain = Externs.GADUGetAdErrorDomain(_error);
+            GC.KeepAlive(this);
+            return domain;
         }
 
         public string GetMessage()
         {
-            return Externs.GADUGetAdErrorMessage(error);
+            string message = Externs.GADUGetAdErrorMessage(_error);
+            GC.KeepAlive(this);
+            return message;
         }
 
         public IAdErrorClient GetCause()
         {
-            return new AdErrorClient(Externs.GADUGetAdErrorUnderLyingError(error));
+            IntPtr causePtr = Externs.GADUGetAdErrorUnderLyingError(_error);
+            GC.KeepAlive(this);
+            return new AdErrorClient(causePtr, this);
         }
 
         public IResponseInfoClient GetResponseInfoClient()
         {
-            return new ResponseInfoClient(ResponseInfoClientType.AdError, error);
+            return new ResponseInfoClient(ResponseInfoClientType.AdError, _error, this);
         }
 
         public override string ToString()
         {
-            return Externs.GADUGetAdErrorDescription(error);
+            string description = Externs.GADUGetAdErrorDescription(_error);
+            GC.KeepAlive(this);
+            return description;
+        }
+
+        public void Dispose()
+        {
+            IntPtr errorPtr = Interlocked.Exchange(ref _error, IntPtr.Zero);
+            if (errorPtr != IntPtr.Zero)
+            {
+                Externs.GADURelease(errorPtr);
+            }
+            GC.SuppressFinalize(this);
+        }
+
+        ~LoadAdErrorClient()
+        {
+            Dispose();
         }
     }
 }

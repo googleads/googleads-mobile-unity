@@ -16,6 +16,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 using UnityEngine;
 
 using GoogleMobileAds.Api;
@@ -96,8 +97,11 @@ namespace GoogleMobileAds.iOS
 
             set
             {
-                Externs.GADURelease(this.interstitialPtr);
-                this.interstitialPtr = value;
+                IntPtr oldPtr = Interlocked.Exchange(ref this.interstitialPtr, value);
+                if (oldPtr != IntPtr.Zero)
+                {
+                    Externs.GADURelease(oldPtr);
+                }
             }
         }
 
@@ -185,11 +189,12 @@ namespace GoogleMobileAds.iOS
         public void Dispose()
         {
             this.DestroyInterstitial();
-            if (this.interstitialClientPtr == IntPtr.Zero)
+            IntPtr clientPtr = Interlocked.Exchange(ref this.interstitialClientPtr, IntPtr.Zero);
+            if (clientPtr != IntPtr.Zero)
             {
-                return;
+                ((GCHandle)clientPtr).Free();
             }
-            ((GCHandle)this.interstitialClientPtr).Free();
+            GC.SuppressFinalize(this);
         }
 
         ~InterstitialClient()
@@ -222,20 +227,37 @@ namespace GoogleMobileAds.iOS
             IntPtr interstitialClient, IntPtr error)
         {
             InterstitialClient client = IntPtrToInterstitialClient(interstitialClient);
-            client._insightsEmitter.Emit(new Insight()
+            if (client == null)
             {
-                Name = Insight.CuiName.AdLoaded,
-                Format = InterstitialFormat,
-                AdUnitId = client._adUnitId,
-                Success = false,
-            });
-            if (client.OnAdFailedToLoad != null)
+                Externs.GADURelease(error);
+                return;
+            }
+            LoadAdErrorClient loadAdErrorClient = new LoadAdErrorClient(error);
+            try
             {
-                LoadAdErrorClientEventArgs args = new LoadAdErrorClientEventArgs()
+                client._insightsEmitter.Emit(new Insight()
                 {
-                    LoadAdErrorClient = new LoadAdErrorClient(error)
-                };
-                client.OnAdFailedToLoad(args);
+                    Name = Insight.CuiName.AdLoaded,
+                    Format = InterstitialFormat,
+                    AdUnitId = client._adUnitId,
+                    Success = false,
+                });
+                if (client.OnAdFailedToLoad != null)
+                {
+                    LoadAdErrorClientEventArgs args = new LoadAdErrorClientEventArgs()
+                    {
+                        LoadAdErrorClient = loadAdErrorClient
+                    };
+                    client.OnAdFailedToLoad(args);
+                }
+                else
+                {
+                    loadAdErrorClient.Dispose();
+                }
+            }
+            finally
+            {
+                client.Dispose();
             }
         }
 

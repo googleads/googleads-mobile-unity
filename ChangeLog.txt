@@ -1,5 +1,12 @@
 Google Mobile Ads Unity Plugin Change Log
 
+************
+Version Next
+************
+
+- Added support for Squeezeback ads.
+- Fixed a memory leak on iOS when ad loads fail.
+
 **************
 Version 11.7.0
 **************
