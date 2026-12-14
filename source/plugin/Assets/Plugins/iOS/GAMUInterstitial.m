@@ -42,20 +42,6 @@
   self.interstitialAdGAM = (GAMInterstitialAd *)self.interstitialAd;
   self.interstitialAd.fullScreenContentDelegate = self;
   self.interstitialAdGAM.appEventDelegate = self;
-
-  __weak GAMUInterstitial *weakSelf = self;
-  self.interstitialAd.paidEventHandler = ^void(GADAdValue *_Nonnull adValue) {
-    GAMUInterstitial *strongSelf = weakSelf;
-    if (!strongSelf) {
-      return;
-    }
-    if (strongSelf.paidEventCallback) {
-      int64_t valueInMicros = [adValue.value decimalNumberByMultiplyingByPowerOf10:6].longLongValue;
-      strongSelf.paidEventCallback(
-          strongSelf.interstitialClient, (int)adValue.precision, valueInMicros,
-          [adValue.currencyCode cStringUsingEncoding:NSUTF8StringEncoding]);
-    }
-  };
 }
 
 #endif  // GMA_PREVIEW_FEATURES
@@ -84,19 +70,6 @@
         strongSelf.interstitialAdGAM = interstitialAd;
         strongSelf.interstitialAd.fullScreenContentDelegate = strongSelf;
         strongSelf.interstitialAdGAM.appEventDelegate = strongSelf;
-        strongSelf.interstitialAd.paidEventHandler = ^void(GADAdValue *_Nonnull adValue) {
-          GAMUInterstitial *strongSecondSelf = weakSelf;
-          if (!strongSecondSelf) {
-            return;
-          }
-          if (strongSecondSelf.paidEventCallback) {
-            int64_t valueInMicros =
-                [adValue.value decimalNumberByMultiplyingByPowerOf10:6].longLongValue;
-            strongSecondSelf.paidEventCallback(
-                strongSecondSelf.interstitialClient, (int)adValue.precision, valueInMicros,
-                [adValue.currencyCode cStringUsingEncoding:NSUTF8StringEncoding]);
-          }
-        };
         if (strongSelf.adLoadedCallback) {
           strongSelf.adLoadedCallback(self.interstitialClient);
         }

@@ -64,19 +64,6 @@
         }
         strongSelf.rewardedInterstitialAd = rewardedInterstitialAd;
         strongSelf.rewardedInterstitialAd.fullScreenContentDelegate = strongSelf;
-        strongSelf.rewardedInterstitialAd.paidEventHandler = ^void(GADAdValue *_Nonnull adValue) {
-          GADURewardedInterstitialAd *strongSecondSelf = weakSelf;
-          if (!strongSecondSelf) {
-            return;
-          }
-          if (strongSecondSelf.paidEventCallback) {
-            int64_t valueInMicros =
-                [adValue.value decimalNumberByMultiplyingByPowerOf10:6].longLongValue;
-            strongSecondSelf.paidEventCallback(
-                strongSecondSelf.rewardedInterstitialAdClient, (int)adValue.precision,
-                valueInMicros, [adValue.currencyCode cStringUsingEncoding:NSUTF8StringEncoding]);
-          }
-        };
         if (strongSelf.adLoadedCallback) {
           strongSelf.adLoadedCallback(self.rewardedInterstitialAdClient);
         }
@@ -172,6 +159,15 @@
 - (void)adDidRecordClick:(nonnull id<GADFullScreenPresentingAd>)ad {
   if (self.adDidRecordClickCallback) {
     self.adDidRecordClickCallback(self.rewardedInterstitialAdClient);
+  }
+}
+
+- (void)ad:(nonnull id<GADFullScreenPresentingAd>)ad
+    didRecordPaidEventWithAdValue:(nonnull GADAdValue *)value {
+  if (self.paidEventCallback) {
+    int64_t valueInMicros = [value.value decimalNumberByMultiplyingByPowerOf10:6].longLongValue;
+    self.paidEventCallback(self.rewardedInterstitialAdClient, (int)value.precision, valueInMicros,
+                           [value.currencyCode cStringUsingEncoding:NSUTF8StringEncoding]);
   }
 }
 

@@ -47,7 +47,6 @@
   }
   self.rewardedAd = rewardedAd;
   self.rewardedAd.fullScreenContentDelegate = self;
-  [self configurePaidEventHandler];
 }
 
 #if GMA_PREVIEW_FEATURES
@@ -193,21 +192,13 @@
   }
 }
 
-/// Helper method to configure the paid event handler for the rewarded ad.
-- (void)configurePaidEventHandler {
-  __weak GADURewardedAd *weakSelf = self;
-  self.rewardedAd.paidEventHandler = ^void(GADAdValue *_Nonnull adValue) {
-    GADURewardedAd *strongSelf = weakSelf;
-    if (!strongSelf) {
-      return;
-    }
-    if (strongSelf.paidEventCallback) {
-      int64_t valueInMicros = [adValue.value decimalNumberByMultiplyingByPowerOf10:6].longLongValue;
-      strongSelf.paidEventCallback(
-          strongSelf.rewardedAdClient, (int)adValue.precision, valueInMicros,
-          [adValue.currencyCode cStringUsingEncoding:NSUTF8StringEncoding]);
-    }
-  };
+- (void)ad:(nonnull id<GADFullScreenPresentingAd>)ad
+    didRecordPaidEventWithAdValue:(nonnull GADAdValue *)value {
+  if (self.paidEventCallback) {
+    int64_t valueInMicros = [value.value decimalNumberByMultiplyingByPowerOf10:6].longLongValue;
+    self.paidEventCallback(self.rewardedAdClient, (int)value.precision, valueInMicros,
+                           [value.currencyCode cStringUsingEncoding:NSUTF8StringEncoding]);
+  }
 }
 
 @end
