@@ -30,6 +30,7 @@ import com.google.android.libraries.ads.mobile.sdk.pip.PictureInPictureAdEventCa
 import com.google.android.libraries.ads.mobile.sdk.pip.PictureInPictureAdOptions;
 import com.google.android.libraries.ads.mobile.sdk.pip.PictureInPictureAdPosition;
 import com.google.android.libraries.ads.mobile.sdk.pip.PictureInPictureAdRequest;
+import java.util.concurrent.Executor;
 
 /** Native Java implementation for Picture-in-Picture Ads in the Google Mobile Ads Unity plugin. */
 public class UnityPictureInPictureAd {
@@ -39,10 +40,11 @@ public class UnityPictureInPictureAd {
   private final Activity activity;
   private final UnityPictureInPictureAdCallback callback;
   private final AdWrapper<PictureInPictureAd> adWrapper;
+  private final Executor executor;
   @Nullable private PictureInPictureAd pipAd;
 
   public UnityPictureInPictureAd(Activity activity, UnityPictureInPictureAdCallback callback) {
-    this(activity, callback, AdWrapper.forPictureInPicture());
+    this(activity, callback, AdWrapper.forPictureInPicture(), UnityExecutor.getExecutor());
   }
 
   @VisibleForTesting
@@ -50,9 +52,19 @@ public class UnityPictureInPictureAd {
       Activity activity,
       UnityPictureInPictureAdCallback callback,
       AdWrapper<PictureInPictureAd> adWrapper) {
+    this(activity, callback, adWrapper, UnityExecutor.getExecutor());
+  }
+
+  @VisibleForTesting
+  UnityPictureInPictureAd(
+      Activity activity,
+      UnityPictureInPictureAdCallback callback,
+      AdWrapper<PictureInPictureAd> adWrapper,
+      Executor executor) {
     this.activity = activity;
     this.callback = callback;
     this.adWrapper = adWrapper;
+    this.executor = executor;
   }
 
   /**
@@ -73,42 +85,42 @@ public class UnityPictureInPictureAd {
                     @Override
                     public void onAdShown() {
                       if (callback != null) {
-                        callback.onAdShown();
+                        executor.execute(callback::onAdShown);
                       }
                     }
 
                     @Override
                     public void onAdHidden() {
                       if (callback != null) {
-                        callback.onAdHidden();
+                        executor.execute(callback::onAdHidden);
                       }
                     }
 
                     @Override
                     public void onAdClicked() {
                       if (callback != null) {
-                        callback.onAdClicked();
+                        executor.execute(callback::onAdClicked);
                       }
                     }
 
                     @Override
                     public void onAdImpression() {
                       if (callback != null) {
-                        callback.onAdImpression();
+                        executor.execute(callback::onAdImpression);
                       }
                     }
 
                     @Override
                     public void onAdShowedFullScreenContent() {
                       if (callback != null) {
-                        callback.onAdShowedFullScreenContent();
+                        executor.execute(callback::onAdShowedFullScreenContent);
                       }
                     }
 
                     @Override
                     public void onAdDismissedFullScreenContent() {
                       if (callback != null) {
-                        callback.onAdDismissedFullScreenContent();
+                        executor.execute(callback::onAdDismissedFullScreenContent);
                       }
                     }
 
@@ -116,41 +128,44 @@ public class UnityPictureInPictureAd {
                     public void onAdFailedToShowFullScreenContent(
                         @NonNull FullScreenContentError fullScreenContentError) {
                       if (callback != null) {
-                        callback.onAdFailedToShowFullScreenContent(fullScreenContentError);
+                        executor.execute(() ->
+                            callback.onAdFailedToShowFullScreenContent(fullScreenContentError));
                       }
                     }
 
                     @Override
                     public void onAdPaid(@NonNull AdValue adValue) {
                       if (callback != null) {
-                        callback.onPaidEvent(
-                            Util.getAdValuePrecisionType(adValue.getPrecisionType()),
-                            adValue.getValueMicros(),
-                            adValue.getCurrencyCode());
+                        executor.execute(() ->
+                            callback.onPaidEvent(
+                                Util.getAdValuePrecisionType(adValue.getPrecisionType()),
+                                adValue.getValueMicros(),
+                                adValue.getCurrencyCode()));
                       }
                     }
                   });
 
               if (callback != null) {
-                callback.onAdLoaded();
+                executor.execute(callback::onAdLoaded);
               }
             }
 
             @Override
             public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
               if (callback != null) {
-                callback.onAdFailedToLoad(loadAdError);
+                executor.execute(() -> callback.onAdFailedToLoad(loadAdError));
               }
             }
           });
     } catch (Throwable t) {
       Log.e(LOG_TAG, "Failed to load PictureInPictureAd: " + t, t);
       if (callback != null) {
-        callback.onAdFailedToLoad(
+        LoadAdError error =
             new LoadAdError(
                 LoadAdError.ErrorCode.INTERNAL_ERROR,
                 t.getMessage() != null ? t.getMessage() : t.toString(),
-                null));
+                null);
+        executor.execute(() -> callback.onAdFailedToLoad(error));
       }
     }
   }

@@ -43,6 +43,8 @@ import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd;
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd;
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoaderCallback;
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdRequest;
+import com.google.android.libraries.ads.mobile.sdk.pip.PictureInPictureAd;
+import com.google.android.libraries.ads.mobile.sdk.pip.PictureInPictureAdRequest;
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd;
 import com.google.android.libraries.ads.mobile.sdk.rewardedinterstitial.RewardedInterstitialAd;
 import com.google.common.collect.ImmutableList;
@@ -136,6 +138,8 @@ public final class UnityExecutorTest {
         new UnityRewardedInterstitialAd(activity, mock(UnityRewardedInterstitialAdCallback.class));
     UnityNativeTemplateAd nativeTemplate =
         new UnityNativeTemplateAd(activity, mock(UnityNativeTemplateAdCallback.class));
+    UnityPictureInPictureAd pictureInPicture =
+        new UnityPictureInPictureAd(activity, mock(UnityPictureInPictureAdCallback.class));
 
     ExecutorService shared = UnityExecutor.getExecutor();
     assertThat(getAdExecutorField(banner)).isSameInstanceAs(shared);
@@ -144,6 +148,7 @@ public final class UnityExecutorTest {
     assertThat(getAdExecutorField(rewarded)).isSameInstanceAs(shared);
     assertThat(getAdExecutorField(rewardedInterstitial)).isSameInstanceAs(shared);
     assertThat(getAdExecutorField(nativeTemplate)).isSameInstanceAs(shared);
+    assertThat(getAdExecutorField(pictureInPicture)).isSameInstanceAs(shared);
   }
 
   @Test
@@ -329,6 +334,29 @@ public final class UnityExecutorTest {
           verify(mockWrapper).load(any(NativeAdRequest.class), captor.capture());
           return () -> captor.getValue().onNativeAdLoaded(mock(NativeAd.class));
         });
+  }
+
+  @Test
+  public void testPictureInPictureAd_runsCallbackOnSharedExecutor() throws Exception {
+    AdWrapper<PictureInPictureAd> mockWrapper = mock(AdWrapper.class);
+    ArgumentCaptor<AdLoadCallback<PictureInPictureAd>> captor =
+        ArgumentCaptor.forClass(AdLoadCallback.class);
+
+    verifyCallbackRunsOnSharedExecutor((activity, callbackThread, latch) -> {
+      UnityPictureInPictureAdCallback testCallback = mock(UnityPictureInPictureAdCallback.class);
+      doAnswer(invocation -> {
+            callbackThread.set(Thread.currentThread());
+            latch.countDown();
+            return null;
+          })
+          .when(testCallback)
+          .onAdLoaded();
+
+      UnityPictureInPictureAd ad = new UnityPictureInPictureAd(activity, testCallback, mockWrapper);
+      ad.load(new PictureInPictureAdRequest.Builder("test-ad-unit").build());
+      verify(mockWrapper).load(any(PictureInPictureAdRequest.class), captor.capture());
+      return () -> captor.getValue().onAdLoaded(mock(PictureInPictureAd.class));
+    });
   }
 
   @Test

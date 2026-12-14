@@ -16,8 +16,10 @@
 package com.google.unity.ads.nextgen;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.util.concurrent.MoreExecutors.directExecutor;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -72,7 +74,8 @@ public final class UnityPictureInPictureAdTest {
   @Before
   public void setUp() {
     activity = Robolectric.buildActivity(Activity.class).create().get();
-    unityPictureInPictureAd = new UnityPictureInPictureAd(activity, mockCallback, mockAdWrapper);
+    unityPictureInPictureAd =
+        new UnityPictureInPictureAd(activity, mockCallback, mockAdWrapper, directExecutor());
     adRequest = new PictureInPictureAdRequest.Builder(AD_UNIT_ID).build();
   }
 
@@ -103,6 +106,19 @@ public final class UnityPictureInPictureAdTest {
     adLoadCallbackCaptor.getValue().onAdFailedToLoad(loadAdError);
 
     verify(mockCallback).onAdFailedToLoad(loadAdError);
+    verify(mockCallback, never()).onAdLoaded();
+  }
+
+  @Test
+  public void testLoad_whenWrapperThrows_invokesOnAdFailedToLoad() {
+    doThrow(new RuntimeException("load failure")).when(mockAdWrapper).load(eq(adRequest), any());
+
+    unityPictureInPictureAd.load(adRequest);
+
+    ArgumentCaptor<LoadAdError> errorCaptor = ArgumentCaptor.forClass(LoadAdError.class);
+    verify(mockCallback).onAdFailedToLoad(errorCaptor.capture());
+    assertThat(errorCaptor.getValue().getCode()).isEqualTo(LoadAdError.ErrorCode.INTERNAL_ERROR);
+    assertThat(errorCaptor.getValue().getMessage()).isEqualTo("load failure");
     verify(mockCallback, never()).onAdLoaded();
   }
 
