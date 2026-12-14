@@ -15,6 +15,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 using GoogleMobileAds.Common;
 
@@ -26,19 +27,39 @@ namespace GoogleMobileAds.iOS
 
         public ResponseInfoClient(ResponseInfoClientType type, IntPtr ptr)
         {
-            if (type == ResponseInfoClientType.AdLoaded)
+            if (ptr != IntPtr.Zero)
             {
-                _iosResponseInfo = Externs.GADUGetResponseInfo(ptr);
+                if (type == ResponseInfoClientType.AdLoaded)
+                {
+                    _iosResponseInfo = Externs.GADUGetResponseInfo(ptr);
+                }
+                else if (type == ResponseInfoClientType.AdError)
+                {
+                    _iosResponseInfo = Externs.GADUGetAdErrorResponseInfo(ptr);
+                }
             }
-            else if (type == ResponseInfoClientType.AdError)
+            if (_iosResponseInfo != IntPtr.Zero)
             {
-                _iosResponseInfo = Externs.GADUGetAdErrorResponseInfo(ptr);
+                Externs.GADURetainObject(_iosResponseInfo);
             }
         }
 
         public ResponseInfoClient(IntPtr iOSClient)
         {
+            if (iOSClient != IntPtr.Zero)
+            {
+                Externs.GADURetainObject(iOSClient);
+            }
             _iosResponseInfo = iOSClient;
+        }
+
+        ~ResponseInfoClient()
+        {
+            IntPtr ptr = Interlocked.Exchange(ref _iosResponseInfo, IntPtr.Zero);
+            if (ptr != IntPtr.Zero)
+            {
+                Externs.GADUReleaseObject(ptr);
+            }
         }
 
         public List<IAdapterResponseInfoClient> GetAdapterResponses()
@@ -57,6 +78,7 @@ namespace GoogleMobileAds.iOS
                   continue;
                 list.Add(new AdapterResponseInfoClient(adNetworkRef));
             }
+            GC.KeepAlive(this);
             return list;
         }
 
@@ -68,9 +90,12 @@ namespace GoogleMobileAds.iOS
             }
 
             var adapterRef = Externs.GADUResponseInfoLoadedAdNetworkResponseInfo(_iosResponseInfo);
-            return adapterRef == IntPtr.Zero
-                    ? null
-                    : new AdapterResponseInfoClient(adapterRef);
+            IAdapterResponseInfoClient adapterResponseInfoClient =
+                    adapterRef == IntPtr.Zero
+                            ? null
+                            : new AdapterResponseInfoClient(adapterRef);
+            GC.KeepAlive(this);
+            return adapterResponseInfoClient;
         }
 
         public Dictionary<string, string> GetResponseExtras()
@@ -88,6 +113,7 @@ namespace GoogleMobileAds.iOS
                 string val = Externs.GADUResponseInfoExtrasValue(_iosResponseInfo, key);
                 dict.Add(key, val);
             }
+            GC.KeepAlive(this);
             return dict;
         }
 
@@ -98,7 +124,9 @@ namespace GoogleMobileAds.iOS
                 return string.Empty;
             }
 
-            return Externs.GADUResponseInfoMediationAdapterClassName(_iosResponseInfo);
+            string className = Externs.GADUResponseInfoMediationAdapterClassName(_iosResponseInfo);
+            GC.KeepAlive(this);
+            return className;
         }
 
         public string GetResponseId()
@@ -108,7 +136,9 @@ namespace GoogleMobileAds.iOS
                 return string.Empty;
             }
 
-            return Externs.GADUResponseInfoResponseId(_iosResponseInfo);
+            string responseId = Externs.GADUResponseInfoResponseId(_iosResponseInfo);
+            GC.KeepAlive(this);
+            return responseId;
         }
 
         public override string ToString()
@@ -118,7 +148,9 @@ namespace GoogleMobileAds.iOS
                 return string.Empty;
             }
 
-            return Externs.GADUGetResponseInfoDescription(_iosResponseInfo);
+            string description = Externs.GADUGetResponseInfoDescription(_iosResponseInfo);
+            GC.KeepAlive(this);
+            return description;
         }
     }
 }

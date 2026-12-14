@@ -140,6 +140,12 @@ namespace GoogleMobileAds.iOS
       internal static extern void GADURelease(IntPtr obj);
 
       [DllImport("__Internal")]
+      internal static extern void GADURetainObject(IntPtr obj);
+
+      [DllImport("__Internal")]
+      internal static extern void GADUReleaseObject(IntPtr obj);
+
+      [DllImport("__Internal")]
       internal static extern IntPtr GADUCreatePreloadConfiguration();
 
       [DllImport("__Internal")]

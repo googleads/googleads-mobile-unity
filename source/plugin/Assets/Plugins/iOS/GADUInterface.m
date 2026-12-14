@@ -2368,3 +2368,17 @@ void GADURelease(GADUTypeRef ref) {
     [cache removeObjectForKey:[(__bridge NSObject *)ref gadu_referenceKey]];
   }
 }
+
+/// Retains a Core Foundation / Objective-C object.
+void GADURetainObject(GADUTypeRef ref) {
+  if (ref) {
+    CFRetain(ref);
+  }
+}
+
+/// Releases a Core Foundation / Objective-C object.
+void GADUReleaseObject(GADUTypeRef ref) {
+  if (ref) {
+    CFRelease(ref);
+  }
+}

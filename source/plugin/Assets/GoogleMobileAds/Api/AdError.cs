@@ -70,7 +70,7 @@ namespace GoogleMobileAds.Api
         public AdError GetCause()
         {
             var cause = _client.GetCause();
-            return cause == null ? null : new AdError(_client.GetCause());
+            return cause == null ? null : new AdError(cause);
         }
 
         /// <summary>
