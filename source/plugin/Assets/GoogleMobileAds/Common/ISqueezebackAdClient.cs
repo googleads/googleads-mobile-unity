@@ -52,6 +52,9 @@ namespace GoogleMobileAds.Common
         // Destroys the squeezeback ad.
         void Destroy();
 
+        // Returns the ad unit ID.
+        string GetAdUnitID();
+
         // Returns the response info for the loaded ad.
         IResponseInfoClient GetResponseInfoClient();
     }

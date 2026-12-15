@@ -67,6 +67,11 @@ namespace GoogleMobileAds.Android
             // No-op for unsupported client.
         }
 
+        public string GetAdUnitID()
+        {
+            return null;
+        }
+
         public IResponseInfoClient GetResponseInfoClient()
         {
             return null;
