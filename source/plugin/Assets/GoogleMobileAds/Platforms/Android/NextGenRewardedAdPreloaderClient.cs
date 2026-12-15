@@ -23,6 +23,7 @@ using GoogleMobileAds.Common;
 
 namespace GoogleMobileAds.Android {
   public class NextGenRewardedAdPreloaderClient : AndroidJavaProxy, IRewardedAdPreloaderClient {
+    private readonly IInsightsEmitter _insightsEmitter = InsightsEmitter.Instance;
     private readonly AndroidJavaObject _unityRewardedAdPreloader;
 
     private Action<string, IResponseInfoClient> _onAdPreloaded;
@@ -65,6 +66,12 @@ namespace GoogleMobileAds.Android {
     public IResponseInfoClient PeekAdResponseInfo(string preloadId) {
       var responseInfo = _unityRewardedAdPreloader.Call<AndroidJavaObject>(
           "peekAdResponseInfo", preloadId);
+      _insightsEmitter.Emit(new Insight() {
+        Name = Insight.CuiName.AdPeeked,
+        Format = Insight.AdFormat.Rewarded,
+        PreloadId = preloadId,
+        Success = responseInfo != null,
+      });
       if (responseInfo == null) {
         return null;
       }

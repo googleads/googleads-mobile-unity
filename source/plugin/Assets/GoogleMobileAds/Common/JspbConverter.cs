@@ -193,7 +193,8 @@ namespace GoogleMobileAds.Common
                 ToJspb(insight.Tracing), // 14
                 QuoteString(insight.Details), // 15
                 ((int)insight.Sdk).ToString(), // 16
-                QuoteString(insight.RequestAgent) // 17
+                QuoteString(insight.RequestAgent), // 17
+                QuoteString(insight.PreloadId) // 18
             };
             return string.Format("[{0}]", string.Join(",", fields.ToArray()));
         }
