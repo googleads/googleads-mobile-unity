@@ -201,6 +201,9 @@ namespace GoogleMobileAds.Common
             AdShowedFullScreenContent = 10,
             AdDismissedFullScreenContent = 11,
             UserEarnedReward = 12,
+            // The response info of a preloaded ad was peeked. `Success` is false if no ad was
+            // available.
+            AdPeeked = 13,
         }
 
         public enum AdFormat
@@ -247,6 +250,10 @@ namespace GoogleMobileAds.Common
 
         // The ad unit ID.
         public string AdUnitId;
+
+        // The publisher specified ID used to control preloading of ads. Only set for insights that
+        // are related to a preloader.
+        public string PreloadId;
 
         // The format of the ad.
         public AdFormat Format;
@@ -295,7 +302,7 @@ namespace GoogleMobileAds.Common
                 "RequestAgent='{9}', AppVersionName='{10}', UnityVersion='{11}', " +
                 "OSVersion='{12}', DeviceModel='{13}', Tags='{14}', " +
                 "Tracing[OperationName='{15}', Id='{16}', ParentId='{17}', " +
-                "DurationMillis={18}, HasEnded={19}], Details='{20}']",
+                "DurationMillis={18}, HasEnded={19}], Details='{20}', PreloadId='{21}']",
                 Name,
                 Success,
                 StartTimeEpochMillis,
@@ -316,7 +323,8 @@ namespace GoogleMobileAds.Common
                 Tracing != null ? Tracing.ParentId : "",
                 Tracing != null ? Tracing.DurationMillis : 0,
                 Tracing != null ? Tracing.HasEnded : false,
-                Details);
+                Details,
+                PreloadId);
         }
 
         // Returns a JSON string representation of the insight.
