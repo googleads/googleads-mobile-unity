@@ -13,15 +13,24 @@
 // limitations under the License.
 
 using System;
-using UnityEngine;
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Common;
+using UnityEngine;
 
 namespace GoogleMobileAds.Android
 {
-    public class SqueezebackAdClient : ISqueezebackAdClient
+    public class SqueezebackAdClient : AndroidJavaProxy, ISqueezebackAdClient
     {
-#pragma warning disable 67
+        internal AndroidJavaObject androidSqueezebackAd;
+
+        public SqueezebackAdClient() : base(NextGenUtils.UnitySqueezebackAdCallbackClassName)
+        {
+            AndroidJavaClass playerClass = new AndroidJavaClass(Utils.UnityActivityClassName);
+            AndroidJavaObject activity = playerClass.GetStatic<AndroidJavaObject>("currentActivity");
+            this.androidSqueezebackAd = new AndroidJavaObject(
+                NextGenUtils.UnitySqueezebackAdClassName, activity, this);
+        }
+
         public event Action OnAdLoaded;
         public event Action<LoadAdErrorClientEventArgs> OnAdFailedToLoad;
         public event Action OnAdShown;
@@ -32,35 +41,149 @@ namespace GoogleMobileAds.Android
         public event Action OnAdDidPresentFullScreenContent;
         public event Action OnAdDidDismissFullScreenContent;
         public event Action<AdValue> OnPaidEvent;
-#pragma warning restore 67
 
         public void LoadAd(string adUnitId, AdRequest request)
         {
-            Debug.LogError("Squeezeback ads are not yet supported on Android.");
-            if (OnAdFailedToLoad != null)
-            {
-                OnAdFailedToLoad.Invoke(new LoadAdErrorClientEventArgs());
-            }
+            this.androidSqueezebackAd.Call(
+                "load", NextGenUtils.GetSqueezebackAdRequestJavaObject(adUnitId, request));
         }
 
         public void Show(SqueezebackAdOptions options = null)
         {
-            // No-op for Android dummy client.
+            if (options == null || !options.FallbackBackgroundColor.HasValue)
+            {
+                this.androidSqueezebackAd.Call("show");
+                return;
+            }
+
+            Color32 color = options.FallbackBackgroundColor.Value;
+            int argbColor = (color.a << 24) | (color.r << 16) | (color.g << 8) | color.b;
+            this.androidSqueezebackAd.Call("show", argbColor);
         }
 
         public void Hide()
         {
-            // No-op for Android dummy client.
+            this.androidSqueezebackAd.Call("hide");
         }
 
         public void Destroy()
         {
-            // No-op for Android dummy client.
+            this.androidSqueezebackAd.Call("destroy");
+        }
+
+        public string GetAdUnitID()
+        {
+            return this.androidSqueezebackAd.Call<string>("getAdUnitId");
         }
 
         public IResponseInfoClient GetResponseInfoClient()
         {
-            return null;
+            AndroidJavaObject responseInfo =
+                this.androidSqueezebackAd.Call<AndroidJavaObject>("getResponseInfo");
+            return new NextGenResponseInfoClient(responseInfo);
         }
+
+        #region Callback methods called from Java via AndroidJavaProxy
+
+        public void onAdLoaded()
+        {
+            if (this.OnAdLoaded != null)
+            {
+                this.OnAdLoaded();
+            }
+        }
+
+        public void onAdFailedToLoad(AndroidJavaObject error)
+        {
+            if (this.OnAdFailedToLoad != null)
+            {
+                LoadAdErrorClientEventArgs args = new LoadAdErrorClientEventArgs
+                {
+                    LoadAdErrorClient = new NextGenLoadAdErrorClient(error)
+                };
+                this.OnAdFailedToLoad(args);
+            }
+        }
+
+        public void onAdShown()
+        {
+            if (this.OnAdShown != null)
+            {
+                this.OnAdShown();
+            }
+        }
+
+        public void onAdHidden()
+        {
+            if (this.OnAdHidden != null)
+            {
+                this.OnAdHidden();
+            }
+        }
+
+        public void onAdFailedToShow(AndroidJavaObject error)
+        {
+            if (this.OnAdFailedToShow != null)
+            {
+                AdErrorClientEventArgs args = new AdErrorClientEventArgs
+                {
+                    AdErrorClient = new NextGenFullScreenContentErrorClient(error)
+                };
+                this.OnAdFailedToShow(args);
+            }
+        }
+
+        public void onAdFailedToShowFullScreenContent(AndroidJavaObject error)
+        {
+            // No-op.
+        }
+
+        public void onAdClicked()
+        {
+            if (this.OnAdClicked != null)
+            {
+                this.OnAdClicked();
+            }
+        }
+
+        public void onAdImpression()
+        {
+            if (this.OnAdDidRecordImpression != null)
+            {
+                this.OnAdDidRecordImpression();
+            }
+        }
+
+        public void onAdShowedFullScreenContent()
+        {
+            if (this.OnAdDidPresentFullScreenContent != null)
+            {
+                this.OnAdDidPresentFullScreenContent();
+            }
+        }
+
+        public void onAdDismissedFullScreenContent()
+        {
+            if (this.OnAdDidDismissFullScreenContent != null)
+            {
+                this.OnAdDidDismissFullScreenContent();
+            }
+        }
+
+        public void onPaidEvent(int precision, long valueMicros, string currencyCode)
+        {
+            if (this.OnPaidEvent != null)
+            {
+                AdValue adValue = new AdValue
+                {
+                    Precision = (AdValue.PrecisionType)precision,
+                    Value = valueMicros,
+                    CurrencyCode = currencyCode
+                };
+                this.OnPaidEvent(adValue);
+            }
+        }
+
+        #endregion
     }
 }

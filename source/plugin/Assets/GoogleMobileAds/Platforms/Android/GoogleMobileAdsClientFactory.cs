@@ -164,7 +164,11 @@ namespace GoogleMobileAds
         {
             if (Application.platform == RuntimePlatform.Android)
             {
-                return new GoogleMobileAds.Android.SqueezebackAdClient();
+                if (IsNextGenEnabled())
+                {
+                    return new GoogleMobileAds.Android.SqueezebackAdClient();
+                }
+                return new GoogleMobileAds.Android.UnsupportedSqueezebackAdClient();
             }
             throw new InvalidOperationException(@"Called " + MethodBase.GetCurrentMethod().Name +
             " on non-Android runtime");
