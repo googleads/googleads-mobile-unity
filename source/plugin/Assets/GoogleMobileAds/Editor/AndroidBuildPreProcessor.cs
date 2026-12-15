@@ -38,8 +38,8 @@ namespace GoogleMobileAds.Editor
     {
         private const string NextGenLibrary = "com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk";
         private const string CurrentLibrary = "com.google.android.gms:play-services-ads";
-        private const string LatestNextGenVersion = "1.6.0";
-        private const string CurrentVersion = "25.5.0";
+        private const string LatestNextGenVersion = "1.7.0";
+        private const string CurrentVersion = "25.6.0";
 
         private const string NextGenSpec = NextGenLibrary + ":" + LatestNextGenVersion;
         private const string CurrentSpec = CurrentLibrary + ":" + CurrentVersion;
