@@ -26,6 +26,8 @@ namespace GoogleMobileAds.iOS
 {
     public class AppOpenAdPreloaderClient : IAppOpenAdPreloaderClient
     {
+        private readonly IInsightsEmitter _insightsEmitter = InsightsEmitter.Instance;
+
         private IntPtr _appOpenAdPreloaderPtr;
         private readonly IntPtr _appOpenAdPreloaderClientPtr;
 
@@ -124,12 +126,17 @@ namespace GoogleMobileAds.iOS
 
         public IResponseInfoClient PeekAdResponseInfo(string preloadId)
         {
-            if (AppOpenAdPreloaderPtr == IntPtr.Zero)
+            var responseInfoPtr = AppOpenAdPreloaderPtr == IntPtr.Zero
+                    ? IntPtr.Zero
+                    : Externs.GADUAppOpenAdPreloaderPeekAdResponseInfo(
+                            AppOpenAdPreloaderPtr, preloadId);
+            _insightsEmitter.Emit(new Insight()
             {
-                return null;
-            }
-            var responseInfoPtr = Externs.GADUAppOpenAdPreloaderPeekAdResponseInfo(
-                    AppOpenAdPreloaderPtr, preloadId);
+                Name = Insight.CuiName.AdPeeked,
+                Format = Insight.AdFormat.AppOpen,
+                PreloadId = preloadId,
+                Success = responseInfoPtr != IntPtr.Zero,
+            });
             if (responseInfoPtr == IntPtr.Zero)
             {
                 return null;
