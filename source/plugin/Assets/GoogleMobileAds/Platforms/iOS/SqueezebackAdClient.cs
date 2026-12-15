@@ -25,8 +25,11 @@ namespace GoogleMobileAds.iOS
     public class SqueezebackAdClient :
         ISqueezebackAdClient, IDisposable
     {
+        private readonly IInsightsEmitter _insightsEmitter = InsightsEmitter.Instance;
+
         private IntPtr _squeezebackAdPtr;
         private IntPtr _squeezebackAdClientPtr;
+        private string _adUnitId;
 
         #region Squeezeback callback types
 
@@ -130,6 +133,7 @@ namespace GoogleMobileAds.iOS
 
         public void LoadAd(string adUnitId, AdRequest request)
         {
+            _adUnitId = adUnitId;
             if (this.SqueezebackAdPtr == IntPtr.Zero)
             {
                 CreateSqueezebackAd();
@@ -220,13 +224,29 @@ namespace GoogleMobileAds.iOS
 
         #region Squeezeback ad callback methods
 
+        private void EmitInsight(Insight.CuiName name, bool success = true)
+        {
+            _insightsEmitter.Emit(new Insight()
+            {
+                Name = name,
+                Format = Insight.AdFormat.SqueezeBack,
+                AdUnitId = _adUnitId,
+                Success = success,
+            });
+        }
+
         [MonoPInvokeCallback(typeof(GADUSqueezebackAdLoadedCallback))]
         private static void SqueezebackAdLoadedCallback(
             IntPtr squeezebackAdClient)
         {
             SqueezebackAdClient client =
                 IntPtrToSqueezebackAdClient(squeezebackAdClient);
-            if (client != null && client.OnAdLoaded != null)
+            if (client == null)
+            {
+                return;
+            }
+            client.EmitInsight(Insight.CuiName.AdLoaded);
+            if (client.OnAdLoaded != null)
             {
                 client.OnAdLoaded.Invoke();
             }
@@ -244,6 +264,7 @@ namespace GoogleMobileAds.iOS
             }
             try
             {
+                client.EmitInsight(Insight.CuiName.AdLoaded, success: false);
                 if (client.OnAdFailedToLoad != null)
                 {
                     LoadAdErrorClientEventArgs args =
@@ -291,7 +312,12 @@ namespace GoogleMobileAds.iOS
         {
             SqueezebackAdClient client =
                 IntPtrToSqueezebackAdClient(squeezebackAdClient);
-            if (client != null && client.OnAdDidRecordImpression != null)
+            if (client == null)
+            {
+                return;
+            }
+            client.EmitInsight(Insight.CuiName.AdShown);
+            if (client.OnAdDidRecordImpression != null)
             {
                 client.OnAdDidRecordImpression.Invoke();
             }
@@ -304,7 +330,12 @@ namespace GoogleMobileAds.iOS
         {
             SqueezebackAdClient client =
                 IntPtrToSqueezebackAdClient(squeezebackAdClient);
-            if (client != null && client.OnAdClicked != null)
+            if (client == null)
+            {
+                return;
+            }
+            client.EmitInsight(Insight.CuiName.AdClicked);
+            if (client.OnAdClicked != null)
             {
                 client.OnAdClicked.Invoke();
             }
@@ -318,7 +349,12 @@ namespace GoogleMobileAds.iOS
         {
             SqueezebackAdClient client =
                 IntPtrToSqueezebackAdClient(squeezebackAdClient);
-            if (client != null && client.OnAdFailedToShow != null)
+            if (client == null)
+            {
+                return;
+            }
+            client.EmitInsight(Insight.CuiName.AdShown, success: false);
+            if (client.OnAdFailedToShow != null)
             {
                 AdErrorClientEventArgs args = new AdErrorClientEventArgs()
                 {
@@ -336,8 +372,12 @@ namespace GoogleMobileAds.iOS
         {
             SqueezebackAdClient client =
                 IntPtrToSqueezebackAdClient(squeezebackAdClient);
-            if (client != null &&
-                client.OnAdDidPresentFullScreenContent != null)
+            if (client == null)
+            {
+                return;
+            }
+            client.EmitInsight(Insight.CuiName.AdShowedFullScreenContent);
+            if (client.OnAdDidPresentFullScreenContent != null)
             {
                 client.OnAdDidPresentFullScreenContent.Invoke();
             }
@@ -351,8 +391,12 @@ namespace GoogleMobileAds.iOS
         {
             SqueezebackAdClient client =
                 IntPtrToSqueezebackAdClient(squeezebackAdClient);
-            if (client != null &&
-                client.OnAdDidDismissFullScreenContent != null)
+            if (client == null)
+            {
+                return;
+            }
+            client.EmitInsight(Insight.CuiName.AdDismissedFullScreenContent);
+            if (client.OnAdDidDismissFullScreenContent != null)
             {
                 client.OnAdDidDismissFullScreenContent.Invoke();
             }
@@ -365,7 +409,12 @@ namespace GoogleMobileAds.iOS
         {
             SqueezebackAdClient client =
                 IntPtrToSqueezebackAdClient(squeezebackAdClient);
-            if (client != null && client.OnPaidEvent != null)
+            if (client == null)
+            {
+                return;
+            }
+            client.EmitInsight(Insight.CuiName.AdPaid);
+            if (client.OnPaidEvent != null)
             {
                 AdValue adValue = new AdValue()
                 {
