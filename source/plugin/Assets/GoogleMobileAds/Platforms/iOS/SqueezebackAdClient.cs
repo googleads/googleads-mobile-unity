@@ -14,15 +14,59 @@
 // limitations under the License.
 
 using System;
+using System.Runtime.InteropServices;
+using System.Threading;
 using UnityEngine;
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Common;
 
 namespace GoogleMobileAds.iOS
 {
-    public class SqueezebackAdClient : ISqueezebackAdClient
+    public class SqueezebackAdClient :
+        ISqueezebackAdClient, IDisposable
     {
-#pragma warning disable 67
+        private IntPtr _squeezebackAdPtr;
+        private IntPtr _squeezebackAdClientPtr;
+
+        #region Squeezeback callback types
+
+        internal delegate void GADUSqueezebackAdLoadedCallback(
+            IntPtr squeezebackAdClient);
+
+        internal delegate void GADUSqueezebackAdFailedToLoadCallback(
+            IntPtr squeezebackAdClient, IntPtr error);
+
+        internal delegate void GADUSqueezebackAdShownCallback(
+            IntPtr squeezebackAdClient);
+
+        internal delegate void GADUSqueezebackAdHiddenCallback(
+            IntPtr squeezebackAdClient);
+
+        internal delegate void
+            GADUSqueezebackAdDidRecordImpressionCallback(
+                IntPtr squeezebackAdClient);
+
+        internal delegate void GADUSqueezebackAdDidRecordClickCallback(
+            IntPtr squeezebackAdClient);
+
+        internal delegate void
+            GADUSqueezebackAdDidFailToShowCallback(
+                IntPtr squeezebackAdClient, IntPtr error);
+
+        internal delegate void
+            GADUSqueezebackAdWillPresentFullScreenContentCallback(
+                IntPtr squeezebackAdClient);
+
+        internal delegate void
+            GADUSqueezebackAdDidDismissFullScreenContentCallback(
+                IntPtr squeezebackAdClient);
+
+        internal delegate void GADUSqueezebackAdPaidEventCallback(
+            IntPtr squeezebackAdClient, int precision, long value,
+            string currencyCode);
+
+        #endregion
+
         public event Action OnAdLoaded;
         public event Action<LoadAdErrorClientEventArgs> OnAdFailedToLoad;
         public event Action OnAdShown;
@@ -33,36 +77,314 @@ namespace GoogleMobileAds.iOS
         public event Action OnAdDidPresentFullScreenContent;
         public event Action OnAdDidDismissFullScreenContent;
         public event Action<AdValue> OnPaidEvent;
-#pragma warning restore 67
+
+        public SqueezebackAdClient()
+        {
+            CreateSqueezebackAd();
+        }
+
+        // This property should be used when setting the _squeezebackAdPtr.
+        private IntPtr SqueezebackAdPtr
+        {
+            get
+            {
+                return this._squeezebackAdPtr;
+            }
+            set
+            {
+                IntPtr oldPtr = Interlocked.Exchange(
+                    ref this._squeezebackAdPtr, value);
+                if (oldPtr != IntPtr.Zero)
+                {
+                    Externs.GADURelease(oldPtr);
+                }
+            }
+        }
+
+        public void CreateSqueezebackAd()
+        {
+            if (this.SqueezebackAdPtr != IntPtr.Zero)
+            {
+                return;
+            }
+            if (this._squeezebackAdClientPtr == IntPtr.Zero)
+            {
+                this._squeezebackAdClientPtr = (IntPtr)GCHandle.Alloc(this);
+            }
+            this.SqueezebackAdPtr =
+                Externs.GADUCreateSqueezebackAd(
+                    this._squeezebackAdClientPtr);
+            Externs.GADUSetSqueezebackAdCallbacks(
+                this.SqueezebackAdPtr,
+                SqueezebackAdLoadedCallback,
+                SqueezebackAdFailedToLoadCallback,
+                SqueezebackAdShownCallback,
+                SqueezebackAdHiddenCallback,
+                SqueezebackAdDidRecordImpressionCallback,
+                SqueezebackAdDidRecordClickCallback,
+                SqueezebackAdDidFailToShowCallback,
+                SqueezebackAdWillPresentFullScreenContentCallback,
+                SqueezebackAdDidDismissFullScreenContentCallback,
+                SqueezebackAdPaidEventCallback);
+        }
 
         public void LoadAd(string adUnitId, AdRequest request)
         {
-            Debug.LogError("Squeezeback ads are not yet supported on iOS.");
-            if (OnAdFailedToLoad != null)
+            if (this.SqueezebackAdPtr == IntPtr.Zero)
             {
-                OnAdFailedToLoad.Invoke(new LoadAdErrorClientEventArgs());
+                CreateSqueezebackAd();
             }
+            IntPtr requestPtr = Utils.BuildAdRequest(request);
+            Externs.GADULoadSqueezebackAd(
+                this.SqueezebackAdPtr, adUnitId, requestPtr);
+            Externs.GADURelease(requestPtr);
         }
 
         public void Show(SqueezebackAdOptions options = null)
         {
-            // No-op for iOS dummy client.
+            if (options == null || !options.FallbackBackgroundColor.HasValue)
+            {
+                Externs.GADUShowSqueezebackAdWithOptions(
+                    this.SqueezebackAdPtr, IntPtr.Zero);
+                return;
+            }
+
+            Color color = options.FallbackBackgroundColor.Value;
+            IntPtr colorPtr = IntPtr.Zero;
+            IntPtr optionsPtr = IntPtr.Zero;
+            try
+            {
+                colorPtr = Externs.GADUCreateUIColor(
+                    color.a, color.r, color.g, color.b);
+                optionsPtr = Externs.GADUCreateSqueezebackAdOptions(colorPtr);
+                Externs.GADUShowSqueezebackAdWithOptions(
+                    this.SqueezebackAdPtr, optionsPtr);
+            }
+            finally
+            {
+                if (colorPtr != IntPtr.Zero)
+                {
+                    Externs.GADURelease(colorPtr);
+                }
+                if (optionsPtr != IntPtr.Zero)
+                {
+                    Externs.GADURelease(optionsPtr);
+                }
+            }
         }
 
         public void Hide()
         {
-            // No-op for iOS dummy client.
+            Externs.GADUHideSqueezebackAd(this.SqueezebackAdPtr);
         }
 
         public void Destroy()
         {
-            // No-op for iOS dummy client.
+            IntPtr adPtr = Interlocked.Exchange(
+                ref this._squeezebackAdPtr, IntPtr.Zero);
+            if (adPtr != IntPtr.Zero)
+            {
+                Externs.GADUDestroySqueezebackAd(adPtr);
+                Externs.GADURelease(adPtr);
+            }
+        }
+
+        public string GetAdUnitID()
+        {
+            return Externs.GADUGetSqueezebackAdUnitID(
+                this.SqueezebackAdPtr);
         }
 
         public IResponseInfoClient GetResponseInfoClient()
         {
-            return null;
+            return new ResponseInfoClient(
+                ResponseInfoClientType.AdLoaded, this.SqueezebackAdPtr);
         }
+
+        public void Dispose()
+        {
+            this.Destroy();
+            IntPtr clientPtr = Interlocked.Exchange(
+                ref this._squeezebackAdClientPtr, IntPtr.Zero);
+            if (clientPtr != IntPtr.Zero)
+            {
+                ((GCHandle)clientPtr).Free();
+            }
+            GC.SuppressFinalize(this);
+        }
+
+        ~SqueezebackAdClient()
+        {
+            this.Dispose();
+        }
+
+        #region Squeezeback ad callback methods
+
+        [MonoPInvokeCallback(typeof(GADUSqueezebackAdLoadedCallback))]
+        private static void SqueezebackAdLoadedCallback(
+            IntPtr squeezebackAdClient)
+        {
+            SqueezebackAdClient client =
+                IntPtrToSqueezebackAdClient(squeezebackAdClient);
+            if (client != null && client.OnAdLoaded != null)
+            {
+                client.OnAdLoaded.Invoke();
+            }
+        }
+
+        [MonoPInvokeCallback(typeof(GADUSqueezebackAdFailedToLoadCallback))]
+        private static void SqueezebackAdFailedToLoadCallback(
+            IntPtr squeezebackAdClient, IntPtr error)
+        {
+            SqueezebackAdClient client =
+                IntPtrToSqueezebackAdClient(squeezebackAdClient);
+            if (client == null)
+            {
+                return;
+            }
+            try
+            {
+                if (client.OnAdFailedToLoad != null)
+                {
+                    LoadAdErrorClientEventArgs args =
+                        new LoadAdErrorClientEventArgs()
+                    {
+                        LoadAdErrorClient = new LoadAdErrorClient(error),
+                    };
+                    client.OnAdFailedToLoad.Invoke(args);
+                }
+            }
+            finally
+            {
+                client.Dispose();
+            }
+        }
+
+        [MonoPInvokeCallback(typeof(GADUSqueezebackAdShownCallback))]
+        private static void SqueezebackAdShownCallback(
+            IntPtr squeezebackAdClient)
+        {
+            SqueezebackAdClient client =
+                IntPtrToSqueezebackAdClient(squeezebackAdClient);
+            if (client != null && client.OnAdShown != null)
+            {
+                client.OnAdShown.Invoke();
+            }
+        }
+
+        [MonoPInvokeCallback(typeof(GADUSqueezebackAdHiddenCallback))]
+        private static void SqueezebackAdHiddenCallback(
+            IntPtr squeezebackAdClient)
+        {
+            SqueezebackAdClient client =
+                IntPtrToSqueezebackAdClient(squeezebackAdClient);
+            if (client != null && client.OnAdHidden != null)
+            {
+                client.OnAdHidden.Invoke();
+            }
+        }
+
+        [MonoPInvokeCallback(
+            typeof(GADUSqueezebackAdDidRecordImpressionCallback))]
+        private static void SqueezebackAdDidRecordImpressionCallback(
+            IntPtr squeezebackAdClient)
+        {
+            SqueezebackAdClient client =
+                IntPtrToSqueezebackAdClient(squeezebackAdClient);
+            if (client != null && client.OnAdDidRecordImpression != null)
+            {
+                client.OnAdDidRecordImpression.Invoke();
+            }
+        }
+
+        [MonoPInvokeCallback(
+            typeof(GADUSqueezebackAdDidRecordClickCallback))]
+        private static void SqueezebackAdDidRecordClickCallback(
+            IntPtr squeezebackAdClient)
+        {
+            SqueezebackAdClient client =
+                IntPtrToSqueezebackAdClient(squeezebackAdClient);
+            if (client != null && client.OnAdClicked != null)
+            {
+                client.OnAdClicked.Invoke();
+            }
+        }
+
+        [MonoPInvokeCallback(typeof(
+            GADUSqueezebackAdDidFailToShowCallback))]
+        private static void
+            SqueezebackAdDidFailToShowCallback(
+                IntPtr squeezebackAdClient, IntPtr error)
+        {
+            SqueezebackAdClient client =
+                IntPtrToSqueezebackAdClient(squeezebackAdClient);
+            if (client != null && client.OnAdFailedToShow != null)
+            {
+                AdErrorClientEventArgs args = new AdErrorClientEventArgs()
+                {
+                    AdErrorClient = new AdErrorClient(error),
+                };
+                client.OnAdFailedToShow.Invoke(args);
+            }
+        }
+
+        [MonoPInvokeCallback(typeof(
+            GADUSqueezebackAdWillPresentFullScreenContentCallback))]
+        private static void
+            SqueezebackAdWillPresentFullScreenContentCallback(
+                IntPtr squeezebackAdClient)
+        {
+            SqueezebackAdClient client =
+                IntPtrToSqueezebackAdClient(squeezebackAdClient);
+            if (client != null &&
+                client.OnAdDidPresentFullScreenContent != null)
+            {
+                client.OnAdDidPresentFullScreenContent.Invoke();
+            }
+        }
+
+        [MonoPInvokeCallback(typeof(
+            GADUSqueezebackAdDidDismissFullScreenContentCallback))]
+        private static void
+            SqueezebackAdDidDismissFullScreenContentCallback(
+                IntPtr squeezebackAdClient)
+        {
+            SqueezebackAdClient client =
+                IntPtrToSqueezebackAdClient(squeezebackAdClient);
+            if (client != null &&
+                client.OnAdDidDismissFullScreenContent != null)
+            {
+                client.OnAdDidDismissFullScreenContent.Invoke();
+            }
+        }
+
+        [MonoPInvokeCallback(typeof(GADUSqueezebackAdPaidEventCallback))]
+        private static void SqueezebackAdPaidEventCallback(
+            IntPtr squeezebackAdClient, int precision, long value,
+            string currencyCode)
+        {
+            SqueezebackAdClient client =
+                IntPtrToSqueezebackAdClient(squeezebackAdClient);
+            if (client != null && client.OnPaidEvent != null)
+            {
+                AdValue adValue = new AdValue()
+                {
+                    Precision = (AdValue.PrecisionType)precision,
+                    Value = value,
+                    CurrencyCode = currencyCode
+                };
+                client.OnPaidEvent.Invoke(adValue);
+            }
+        }
+
+        private static SqueezebackAdClient
+            IntPtrToSqueezebackAdClient(IntPtr squeezebackAdClient)
+        {
+            GCHandle handle = (GCHandle)squeezebackAdClient;
+            return handle.Target as SqueezebackAdClient;
+        }
+
+        #endregion
     }
 }
 #endif
