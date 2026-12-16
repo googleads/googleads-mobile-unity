@@ -43,6 +43,7 @@ Assets/GoogleMobileAds/Editor/Resources/PlaceholderAds/Rewarded/1024x768.prefab
 Assets/GoogleMobileAds/Editor/Resources/PlaceholderAds/Rewarded/768x1024.prefab
 Assets/GoogleMobileAds/Editor/Resources/Ump/ConsentForm.png
 Assets/GoogleMobileAds/Editor/Resources/Ump/ConsentForm.prefab
+Assets/GoogleMobileAds/Editor/RuntimeSettingsWriter.cs
 Assets/GoogleMobileAds/Editor/Utils.cs
 Assets/GoogleMobileAds/Editor/gma_settings_editor_localization_data.json
 Assets/GoogleMobileAds/GoogleMobileAds.Android.dll

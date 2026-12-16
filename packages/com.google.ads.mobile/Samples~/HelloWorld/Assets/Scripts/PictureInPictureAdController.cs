@@ -34,10 +34,10 @@ namespace GoogleMobileAds.Sample
         // Test ad units for Picture-in-Picture.
 #if UNITY_ANDROID
         private const string _adUnitId =
-            "ca-app-pub-3940256099942544/6300978111";
+            "ca-app-pub-3940256099942544/9657123429";
 #elif UNITY_IPHONE
         private const string _adUnitId =
-            "ca-app-pub-3940256099942544/2934735716";
+            "ca-app-pub-3940256099942544/8810945611";
 #else
         private const string _adUnitId = "unused";
 #endif
@@ -78,7 +78,10 @@ namespace GoogleMobileAds.Sample
                 // Update UI on the main thread
                 MobileAdsEventExecutor.ExecuteInUpdate(() =>
                 {
-                    AdLoadedStatus?.SetActive(true);
+                    if (this != null && AdLoadedStatus != null)
+                    {
+                        AdLoadedStatus.SetActive(true);
+                    }
                 });
             });
         }
@@ -128,7 +131,10 @@ namespace GoogleMobileAds.Sample
                 _pipAd = null;
             }
 
-            AdLoadedStatus?.SetActive(false);
+            if (AdLoadedStatus != null)
+            {
+                AdLoadedStatus.SetActive(false);
+            }
         }
 
         /// <summary>
@@ -217,15 +223,6 @@ namespace GoogleMobileAds.Sample
                 Debug.Log(String.Format("Picture-in-Picture ad paid {0} {1}.",
                     adValue.Value,
                     adValue.CurrencyCode));
-
-                MobileAdsEventExecutor.ExecuteInUpdate(() =>
-                {
-                    // This callback may be delayed on Android until the user
-                    // returns to the app. Place all code that interacts with
-                    // Unity UI and GameObjects inside this callback.
-                    Debug.Log("Picture-in-Picture ad paid callback invoked " +
-                        "inside ExecuteInUpdate.");
-                });
             };
         }
     }

@@ -51,64 +51,6 @@ namespace GoogleMobileAds.Snippets
         }
         // [END get_days_since_install]
 
-        public void AddNetworkExtras()
-        {
-            // [START add_network_extras]
-            var adRequest = new AdRequest();
-            // TODO: This is an example. Replace with your own auction context.
-            adRequest.Extras.Add(
-                MultiPlatformUtils.AUCTION_CONTEXT_KEY,
-                MultiPlatformUtils.AuctionContext.Parallel.Value);
-            adRequest.Extras.Add(
-                MultiPlatformUtils.USER_ACQUISITION_CHANNEL_KEY,
-                MultiPlatformUtils.UserAcquisitionChannel.FromNetwork(
-                    "ATTRIBUTION_NETWORK"));
-            int? daysSinceInstall = GetDaysSinceInstall();
-            if (daysSinceInstall.HasValue)
-            {
-                adRequest.Extras.Add(
-                    MultiPlatformUtils.DAYS_SINCE_INSTALL_KEY,
-                    daysSinceInstall.Value.ToString());
-            }
-            // [END add_network_extras]
-        }
-
-        // [START on_auction_complete]
-        /// <summary>
-        /// Call inside your code after internal multi-platform mediation runs.
-        /// </summary>
-        public void OnAuctionComplete(InterstitialAd interstitialAd)
-        {
-            ResponseInfo responseInfo = interstitialAd.GetResponseInfo();
-            if (responseInfo == null)
-            {
-                return;
-            }
-            string responseId = responseInfo.GetResponseId();
-            if (string.IsNullOrEmpty(responseId))
-            {
-                return;
-            }
-
-            // Get standard decimal USD bid from other platform. Use "0" if null.
-            string highestOtherBid =
-                GetMultiPlatformMediationHighestOtherBidUSD() ?? "0";
-
-            // Arguments supply query parameters for the auction request:
-            // - publisherId: Your AdMob publisher ID.
-            // - responseIds: List of response IDs for loaded ads.
-            // - highestOtherBid: The highest bid in USD from a non-AdMob source.
-            MultiPlatformUtils.RecordAuctionEvent(
-                "PUBLISHER_ID", new List<string> { responseId }, highestOtherBid);
-        }
-
-        public string GetMultiPlatformMediationHighestOtherBidUSD()
-        {
-            // TODO: Fill with highest bid in standard decimal USD not from AdMob.
-            return null;
-        }
-        // [END on_auction_complete]
-
         // [START on_ad_paid]
         /// <summary>
         /// Set the OnAdPaid event handler.
@@ -140,11 +82,21 @@ namespace GoogleMobileAds.Snippets
                 // - responseIds: List of response IDs for loaded ads.
                 // - valueDecimal: The impression value in USD.
                 // - precision: The precision type of the impression value.
+                // - isAdMobWinner: Whether AdMob won the multi-platform mediation auction.
+                // - auctionContext: The integration type based on your mediation setup.
+                // - uaChannel: The user acquisition channel.
+                // - daysSinceInstall: Full days since the user installed the app.
                 MultiPlatformUtils.RecordImpressionEvent(
+                    // TODO: Replace with your own publisher ID.
                     "PUBLISHER_ID",
                     new List<string> { responseId },
                     valueDecimal,
-                    precision);
+                    precision,
+                    isAdMobWinner: true,
+                    // TODO: Replace with your own auction context.
+                    MultiPlatformUtils.AuctionContext.Parallel,
+                    MultiPlatformUtils.UserAcquisitionChannel.FromNetwork("ATTRIBUTION_NETWORK"),
+                    GetDaysSinceInstall());
             };
         }
         // [END on_ad_paid]

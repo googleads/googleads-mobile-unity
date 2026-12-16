@@ -26,18 +26,14 @@ namespace GoogleMobileAds.Snippets
     /// </summary>
     public class MultiPlatformUtils
     {
-        public const string AUCTION_CONTEXT_KEY = "auction_context";
-        public const string USER_ACQUISITION_CHANNEL_KEY = "ua_channel";
-        public const string DAYS_SINCE_INSTALL_KEY = "days_since_install";
-
         public class AuctionContext
         {
             public static readonly AuctionContext Parallel =
-                new AuctionContext("parallel");
+                new AuctionContext("1");
             public static readonly AuctionContext PostBidFirst =
-                new AuctionContext("post_bid_first");
+                new AuctionContext("2");
             public static readonly AuctionContext PostBidSecond =
-                new AuctionContext("post_bid_second");
+                new AuctionContext("3");
 
             public string Value { get; private set; }
 
@@ -49,16 +45,16 @@ namespace GoogleMobileAds.Snippets
 
         public class UserAcquisitionChannel
         {
-            public static readonly string GoogleAds = "google_ads";
-            public static readonly string Organic = "organic";
-            public static readonly string AppleSearchAds = "apple_search_ads";
-            public static readonly string Applovin = "applovin";
-            public static readonly string Unity = "unity";
-            public static readonly string Meta = "meta";
-            public static readonly string Mintegral = "mintegral";
-            public static readonly string Moloco = "moloco";
-            public static readonly string Liftoff = "liftoff";
-            public static readonly string Pangle = "pangle";
+            public static readonly string Organic = "1";
+            public static readonly string GoogleAds = "2";
+            public static readonly string AppleSearchAds = "3";
+            public static readonly string Applovin = "4";
+            public static readonly string Unity = "5";
+            public static readonly string Meta = "6";
+            public static readonly string Mintegral = "7";
+            public static readonly string Moloco = "8";
+            public static readonly string Liftoff = "9";
+            public static readonly string Pangle = "10";
 
             // [START map_ua_channel]
             public static string FromNetwork(string network)
@@ -133,32 +129,16 @@ namespace GoogleMobileAds.Snippets
         }
 
         /// <summary>
-        /// Records an auction event with the given parameters.
-        /// </summary>
-        public static void RecordAuctionEvent(string publisherId,
-                                              List<string> responseIds,
-                                              string highestOtherBid)
-        {
-            string responseIdParamKey = responseIds.Count > 1 ? "mpmrids" : "response_id";
-            string responseIdParamValue = string.Join(",", responseIds);
-            string safePublisherId = UnityWebRequest.EscapeURL(publisherId);
-            string safeResponseIds = UnityWebRequest.EscapeURL(responseIdParamValue);
-            string safeHob = UnityWebRequest.EscapeURL(highestOtherBid);
-
-            string url = "https://pagead2.googlesyndication.com/pagead/gen_204/"
-                + $"?id=ampm&type=auction&{responseIdParamKey}={safeResponseIds}"
-                + $"&wp={safePublisherId}&hob={safeHob}";
-
-            SendRequest(url);
-        }
-
-        /// <summary>
         /// Records an impression event with the given parameters.
         /// </summary>
         public static void RecordImpressionEvent(string publisherId,
                                                  List<string> responseIds,
                                                  string adValue,
-                                                 string precision)
+                                                 string precision,
+                                                 bool isAdMobWinner,
+                                                 AuctionContext auctionContext,
+                                                 string uaChannel,
+                                                 int? daysSinceInstall)
         {
             string responseIdParamKey = responseIds.Count > 1 ? "mpmrids" : "response_id";
             string responseIdParamValue = string.Join(",", responseIds);
@@ -166,12 +146,39 @@ namespace GoogleMobileAds.Snippets
             string safeResponseIds = UnityWebRequest.EscapeURL(responseIdParamValue);
             string safeAdValue = UnityWebRequest.EscapeURL(adValue);
             string safePrecision = UnityWebRequest.EscapeURL(precision);
+            string isAdMobWinnerParamValue = isAdMobWinner ? "1" : "0";
+            string uaChannelParamKey = IsPredefined(uaChannel) ? "uact" : "uacct";
+            string safeUaChannel = UnityWebRequest.EscapeURL(uaChannel);
 
             string url = "https://pagead2.googlesyndication.com/pagead/gen_204/"
                 + $"?id=ampm&type=impression&{responseIdParamKey}={safeResponseIds}"
-                + $"&wp={safePublisherId}&piv={safeAdValue}&pip={safePrecision}";
+                + $"&wp={safePublisherId}&piv={safeAdValue}&pip={safePrecision}"
+                + $"&iaw={isAdMobWinnerParamValue}"
+                + $"&mmac={auctionContext.Value}&{uaChannelParamKey}={safeUaChannel}";
+            if (daysSinceInstall.HasValue)
+            {
+                url += $"&mmdsi={daysSinceInstall.Value}";
+            }
 
             SendRequest(url);
+        }
+
+        private static bool IsPredefined(string uaChannel)
+        {
+            var predefinedChannels = new HashSet<string>
+            {
+                UserAcquisitionChannel.Organic,
+                UserAcquisitionChannel.GoogleAds,
+                UserAcquisitionChannel.AppleSearchAds,
+                UserAcquisitionChannel.Applovin,
+                UserAcquisitionChannel.Unity,
+                UserAcquisitionChannel.Meta,
+                UserAcquisitionChannel.Mintegral,
+                UserAcquisitionChannel.Moloco,
+                UserAcquisitionChannel.Liftoff,
+                UserAcquisitionChannel.Pangle,
+            };
+            return predefinedChannels.Contains(uaChannel);
         }
 
         private static void SendRequest(string url)

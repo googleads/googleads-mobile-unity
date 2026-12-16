@@ -1,6 +1,6 @@
 <dependencies>
   <androidPackages>
-    <androidPackage spec="com.google.android.gms:play-services-ads:25.5.0">
+    <androidPackage spec="com.google.android.gms:play-services-ads:25.6.0">
       <repositories>
         <repository>https://maven.google.com/</repository>
       </repositories>
@@ -23,13 +23,13 @@
   </androidPackages>
 
   <remoteSwiftPackages>
-    <remoteSwiftPackage url="https://github.com/googleads/swift-package-manager-google-mobile-ads.git" version="13.12.0" upToNextMajor="true">
+    <remoteSwiftPackage url="https://github.com/googleads/swift-package-manager-google-mobile-ads.git" version="13.13.0" upToNextMajor="true">
       <swiftPackage name="GoogleMobileAds" replacesPod="Google-Mobile-Ads-SDK"/>
     </remoteSwiftPackage>
   </remoteSwiftPackages>
 
   <iosPods>
-    <iosPod name="Google-Mobile-Ads-SDK" version="~> 13.12">
+    <iosPod name="Google-Mobile-Ads-SDK" version="~> 13.13">
       <sources>
         <source>https://cdn.cocoapods.org/</source>
       </sources>
