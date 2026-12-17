@@ -1,5 +1,14 @@
 Google Mobile Ads Unity Plugin Change Log
 
+
+**************
+Version 11.9.0
+**************
+
+- Updated the GMA iOS SDK dependency version to 13.13.0.
+- Updated the GMA Android SDK dependency version to 25.6.0.
+- Updated the GMA Android Next-Gen SDK dependency version to 1.7.0.
+
 **************
 Version 11.8.0
 **************
