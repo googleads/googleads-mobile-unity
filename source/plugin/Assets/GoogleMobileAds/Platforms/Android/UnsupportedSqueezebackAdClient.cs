@@ -52,7 +52,7 @@ namespace GoogleMobileAds.Android
             }
         }
 
-        public void Show(SqueezebackAdOptions options = null)
+        public void Show(Color? fallbackBackgroundColor = null)
         {
             // No-op for unsupported client.
         }

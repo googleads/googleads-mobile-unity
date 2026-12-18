@@ -126,7 +126,7 @@ namespace GoogleMobileAds.Unity
             OnAdLoaded?.Invoke();
         }
 
-        public void Show(SqueezebackAdOptions options = null)
+        public void Show(Color? fallbackBackgroundColor = null)
         {
             if (!_isLoaded || _rootObject == null || _isBeingDestroyed)
             {

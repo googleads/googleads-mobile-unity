@@ -13,6 +13,7 @@
 // limitations under the License.
 
 using System;
+using UnityEngine;
 using GoogleMobileAds.Api;
 
 namespace GoogleMobileAds.Common
@@ -44,7 +45,7 @@ namespace GoogleMobileAds.Common
         void LoadAd(string adUnitId, AdRequest request);
 
         // Shows the squeezeback ad on screen.
-        void Show(SqueezebackAdOptions options = null);
+        void Show(Color? fallbackBackgroundColor = null);
 
         // Hides the squeezeback ad and restores the app content.
         void Hide();

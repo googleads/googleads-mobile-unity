@@ -144,16 +144,16 @@ namespace GoogleMobileAds.iOS
             Externs.GADURelease(requestPtr);
         }
 
-        public void Show(SqueezebackAdOptions options = null)
+        public void Show(Color? fallbackBackgroundColor = null)
         {
-            if (options == null || !options.FallbackBackgroundColor.HasValue)
+            if (!fallbackBackgroundColor.HasValue)
             {
                 Externs.GADUShowSqueezebackAdWithOptions(
                     this.SqueezebackAdPtr, IntPtr.Zero);
                 return;
             }
 
-            Color color = options.FallbackBackgroundColor.Value;
+            Color color = fallbackBackgroundColor.Value;
             IntPtr colorPtr = IntPtr.Zero;
             IntPtr optionsPtr = IntPtr.Zero;
             try

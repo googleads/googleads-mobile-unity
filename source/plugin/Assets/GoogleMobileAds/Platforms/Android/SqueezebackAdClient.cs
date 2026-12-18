@@ -52,15 +52,15 @@ namespace GoogleMobileAds.Android
                 "load", NextGenUtils.GetSqueezebackAdRequestJavaObject(adUnitId, request));
         }
 
-        public void Show(SqueezebackAdOptions options = null)
+        public void Show(Color? fallbackBackgroundColor = null)
         {
-            if (options == null || !options.FallbackBackgroundColor.HasValue)
+            if (!fallbackBackgroundColor.HasValue)
             {
                 this.androidSqueezebackAd.Call("show");
                 return;
             }
 
-            Color32 color = options.FallbackBackgroundColor.Value;
+            Color32 color = fallbackBackgroundColor.Value;
             int argbColor = (color.a << 24) | (color.r << 16) | (color.g << 8) | color.b;
             this.androidSqueezebackAd.Call("show", argbColor);
         }
