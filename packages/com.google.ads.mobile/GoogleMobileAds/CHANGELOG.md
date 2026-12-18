@@ -7,7 +7,6 @@ Version 11.8.0
 - Updated the GMA iOS SDK dependency version to 13.13.0.
 - Updated the GMA Android SDK dependency version to 25.6.0.
 - Updated the GMA Android Next-Gen SDK dependency version to 1.7.0.
-- Added support for Squeezeback ads.
 - Fixed a crash on iOS when accessing `AdError`, `LoadAdError`, `ResponseInfo`, or `AdapterResponseInfo` after the underlying native object was released.
 
 **************
