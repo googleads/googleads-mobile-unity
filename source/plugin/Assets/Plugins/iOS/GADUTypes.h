@@ -170,9 +170,6 @@ typedef const void *GADUTypeRequestRef;
 /// Type representing a GAMURequest.
 typedef const void *GAMUTypeRequestRef;
 
-/// Type representing a GADUPreloadConfiguration
-typedef const void *GADUTypePreloadConfigurationRef;
-
 /// Type representing a GADUPreloadConfigurationV2
 typedef const void *GADUTypePreloadConfigurationV2Ref;
 
@@ -202,14 +199,6 @@ typedef const void *GADUTypeUIColorRef;
 
 /// Type representing a GADVideoOptions.
 typedef const void *GADUTypeVideoOptionsRef;
-
-// MARK: - GADUMobileAds
-
-typedef void (*GADUAdAvailableForPreloadConfigurationCallback)(
-    GADUTypeMobileAdsClientRef *clientRef, GADUTypePreloadConfigurationRef configRef);
-
-typedef void (*GADUAdsExhaustedForPreloadConfigurationCallback)(
-    GADUTypeMobileAdsClientRef *clientRef, GADUTypePreloadConfigurationRef configRef);
 
 // MARK: - GADUAppOpenAdPreloader
 

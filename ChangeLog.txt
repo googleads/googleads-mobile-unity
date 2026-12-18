@@ -8,6 +8,7 @@ Version 11.8.0
 - Updated the GMA Android SDK dependency version to 25.6.0.
 - Updated the GMA Android Next-Gen SDK dependency version to 1.7.0.
 - Fixed a crash on iOS when accessing `AdError`, `LoadAdError`, `ResponseInfo`, or `AdapterResponseInfo` after the underlying native object was released.
+- Removed deprecated iOS V1 preloading native wrappers and returned `null` safely from `PollAd` when no preloaded ad is available.
 
 **************
 Version 11.7.0

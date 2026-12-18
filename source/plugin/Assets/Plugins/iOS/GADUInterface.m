@@ -8,7 +8,6 @@
 #import "GADURewardedAdPreloader.h"
 #import "GADUBanner.h"
 #import "GADUInterstitial.h"
-#import "GADUMobileAds.h"
 #import "GADUNativeAdOptions.h"
 #import "GADUNativeTemplateAd.h"
 #import "GADUNativeTemplateStyle.h"
@@ -17,7 +16,6 @@
 #import "GADUPictureInPictureAd.h"
 #import "GADUSqueezebackAd.h"
 #import "GADUPluginUtil.h"
-#import "GADUPreloadConfiguration.h"
 #import "GADUPreloadConfigurationV2.h"
 #import "GADURequest.h"
 #import "GADURewardedAd.h"
@@ -144,64 +142,8 @@ int GADUGetInitNumberOfAdapterClasses(GADUTypeInitializationStatusRef statusRef)
 
 #if GMA_PREVIEW_FEATURES
 
-/// Create an empty GADUPreloadConfiguration
-GADUTypePreloadConfigurationRef GADUCreatePreloadConfiguration() {
-  GADUPreloadConfiguration *preloadConfiguration = [[GADUPreloadConfiguration alloc] init];
-  GADUObjectCache *cache = GADUObjectCache.sharedInstance;
-  cache[preloadConfiguration.gadu_referenceKey] = preloadConfiguration;
-  return (__bridge GADUTypePreloadConfigurationRef)(preloadConfiguration);
-}
-
-const char *GADUGetPreloadConfigurationAdUnitID(
-    GADUTypePreloadConfigurationRef preloadConfiguration) {
-  GADUPreloadConfiguration *internalPreloadConfiguration =
-      (__bridge GADUPreloadConfiguration *)preloadConfiguration;
-  return cStringCopy(internalPreloadConfiguration.adUnitID.UTF8String);
-}
-
-void GADUSetPreloadConfigurationAdUnitID(GADUTypePreloadConfigurationRef preloadConfiguration,
-                                         const char *adUnitID) {
-  GADUPreloadConfiguration *internalPreloadConfiguration =
-      (__bridge GADUPreloadConfiguration *)preloadConfiguration;
-  internalPreloadConfiguration.adUnitID = GADUStringFromUTF8String(adUnitID);
-}
-
-int GADUGetPreloadConfigurationAdFormat(GADUTypePreloadConfigurationRef preloadConfiguration) {
-  GADUPreloadConfiguration *internalPreloadConfiguration =
-      (__bridge GADUPreloadConfiguration *)preloadConfiguration;
-  return (int)internalPreloadConfiguration.format;
-}
-
-void GADUSetPreloadConfigurationAdFormat(GADUTypePreloadConfigurationRef preloadConfiguration,
-                                         NSInteger adFormat) {
-  GADUPreloadConfiguration *internalPreloadConfiguration =
-      (__bridge GADUPreloadConfiguration *)preloadConfiguration;
-  internalPreloadConfiguration.format = (int)adFormat;
-}
-
-void GADUSetPreloadConfigurationAdRequest(GADUTypePreloadConfigurationRef preloadConfiguration,
-                                          GADUTypeRequestRef request) {
-  GADUPreloadConfiguration *internalPreloadConfiguration =
-      (__bridge GADUPreloadConfiguration *)preloadConfiguration;
-  GADURequest *internalRequest = (__bridge GADURequest *)request;
-  internalPreloadConfiguration.request = [internalRequest request];
-}
-
-int GADUGetPreloadConfigurationBufferSize(GADUTypePreloadConfigurationRef preloadConfiguration) {
-  GADUPreloadConfiguration *internalPreloadConfiguration =
-      (__bridge GADUPreloadConfiguration *)preloadConfiguration;
-  return internalPreloadConfiguration.bufferSize;
-}
-
-void GADUSetPreloadConfigurationBufferSize(GADUTypePreloadConfigurationRef preloadConfiguration,
-                                           NSUInteger bufferSize) {
-  GADUPreloadConfiguration *internalPreloadConfiguration =
-      (__bridge GADUPreloadConfiguration *)preloadConfiguration;
-  internalPreloadConfiguration.bufferSize = bufferSize;
-}
-
 /// Create an empty GADUPreloadConfigurationV2
-GADUTypePreloadConfigurationRef GADUCreatePreloadConfigurationV2() {
+GADUTypePreloadConfigurationV2Ref GADUCreatePreloadConfigurationV2() {
   GADUPreloadConfigurationV2 *preloadConfiguration = [[GADUPreloadConfigurationV2 alloc] init];
   GADUObjectCache *cache = GADUObjectCache.sharedInstance;
   cache[preloadConfiguration.gadu_referenceKey] = preloadConfiguration;
@@ -209,20 +151,20 @@ GADUTypePreloadConfigurationRef GADUCreatePreloadConfigurationV2() {
 }
 
 const char *GADUGetPreloadConfigurationV2AdUnitID(
-    GADUTypePreloadConfigurationRef preloadConfiguration) {
+    GADUTypePreloadConfigurationV2Ref preloadConfiguration) {
   GADUPreloadConfigurationV2 *internalPreloadConfiguration =
       (__bridge GADUPreloadConfigurationV2 *)preloadConfiguration;
   return cStringCopy(internalPreloadConfiguration.adUnitID.UTF8String);
 }
 
-void GADUSetPreloadConfigurationV2AdUnitID(GADUTypePreloadConfigurationRef preloadConfiguration,
+void GADUSetPreloadConfigurationV2AdUnitID(GADUTypePreloadConfigurationV2Ref preloadConfiguration,
                                            const char *adUnitID) {
   GADUPreloadConfigurationV2 *internalPreloadConfiguration =
       (__bridge GADUPreloadConfigurationV2 *)preloadConfiguration;
   internalPreloadConfiguration.adUnitID = GADUStringFromUTF8String(adUnitID);
 }
 
-void GADUSetPreloadConfigurationV2AdRequest(GADUTypePreloadConfigurationRef preloadConfiguration,
+void GADUSetPreloadConfigurationV2AdRequest(GADUTypePreloadConfigurationV2Ref preloadConfiguration,
                                             GADUTypeRequestRef request) {
   GADUPreloadConfigurationV2 *internalPreloadConfiguration =
       (__bridge GADUPreloadConfigurationV2 *)preloadConfiguration;
@@ -230,39 +172,18 @@ void GADUSetPreloadConfigurationV2AdRequest(GADUTypePreloadConfigurationRef prel
   internalPreloadConfiguration.request = [internalRequest request];
 }
 
-int GADUGetPreloadConfigurationV2BufferSize(GADUTypePreloadConfigurationRef preloadConfiguration) {
+int GADUGetPreloadConfigurationV2BufferSize(
+    GADUTypePreloadConfigurationV2Ref preloadConfiguration) {
   GADUPreloadConfigurationV2 *internalPreloadConfiguration =
       (__bridge GADUPreloadConfigurationV2 *)preloadConfiguration;
   return internalPreloadConfiguration.bufferSize;
 }
 
-void GADUSetPreloadConfigurationV2BufferSize(GADUTypePreloadConfigurationRef preloadConfiguration,
+void GADUSetPreloadConfigurationV2BufferSize(GADUTypePreloadConfigurationV2Ref preloadConfiguration,
                                              NSUInteger bufferSize) {
   GADUPreloadConfigurationV2 *internalPreloadConfiguration =
       (__bridge GADUPreloadConfigurationV2 *)preloadConfiguration;
   internalPreloadConfiguration.bufferSize = bufferSize;
-}
-
-void GADUPreloadWithCallback(GADUTypeMobileAdsClientRef *mobileAdsClient,
-                             GADUTypePreloadConfigurationRef *configurations,
-                             NSInteger configurationsLength,
-                             GADUAdAvailableForPreloadConfigurationCallback adAvailableCallback,
-                             GADUAdsExhaustedForPreloadConfigurationCallback adsExhaustedCallback) {
-  GADUMobileAds *mobileAds =
-      [[GADUMobileAds alloc] initWithMobileAdsClientReference:mobileAdsClient];
-  GADUObjectCache *cache = GADUObjectCache.sharedInstance;
-  cache[mobileAds.gadu_referenceKey] = mobileAds;
-  mobileAds.adAvailableForPreloadConfigurationCallback = adAvailableCallback;
-  mobileAds.adsExhaustedForPreloadConfigurationCallback = adsExhaustedCallback;
-  NSMutableArray<GADPreloadConfiguration *> *configArray = [[NSMutableArray alloc] init];
-  for (int i = 0; i < (int)configurationsLength; i++) {
-    GADUPreloadConfiguration *internalPreloadConfig =
-        (__bridge GADUPreloadConfiguration *_Nonnull)(configurations[i]);
-    if (internalPreloadConfig.preloadConfiguration != nil) {
-      [configArray addObject:internalPreloadConfig.preloadConfiguration];
-    }
-  }
-  [GADMobileAds.sharedInstance preloadWithConfigurations:configArray delegate:mobileAds];
 }
 
 #endif
@@ -1339,52 +1260,6 @@ void GADUInterstitialAdPreloaderDestroyAll(
     return;
   }
   [internalInterstitialAdPreloader stopPreloadingAndRemoveAllAds];
-}
-
-/// Returns whether an app open ad is preloaded for the given ad unit ID
-BOOL GADUAppOpenIsPreloadedAdAvailable(const char *adUnitID) {
-  return [GADUAppOpenAd isPreloadedAdAvailable:GADUStringFromUTF8String(adUnitID)];
-}
-
-/// Assigns a preloaded app open ad corresponding to the given ad unit ID.
-void GADUAppOpenPreloadedAdWithAdUnitID(GADUTypeAppOpenAdRef appOpenAd, const char *adUnitID) {
-  GADUAppOpenAd *internalAppOpenAd = (__bridge GADUAppOpenAd *)appOpenAd;
-  [internalAppOpenAd preloadedAdWithAdUnitID:GADUStringFromUTF8String(adUnitID)];
-}
-
-/// Returns whether an interstitial ad is preloaded for the given ad unit ID
-BOOL GADUInterstitialIsPreloadedAdAvailable(const char *adUnitID) {
-  return [GADUInterstitial isPreloadedAdAvailable:GADUStringFromUTF8String(adUnitID)];
-}
-
-/// Assigns a preloaded interstitial ad corresponding to the given ad unit ID.
-void GADUInterstitialPreloadedAdWithAdUnitID(GADUTypeInterstitialRef interstitial,
-                                             const char *adUnitID) {
-  GADUInterstitial *internalInterstitial = (__bridge GADUInterstitial *)interstitial;
-  [internalInterstitial preloadedAdWithAdUnitID:GADUStringFromUTF8String(adUnitID)];
-}
-
-/// Returns whether an rewarded ad is preloaded for the given ad unit ID
-BOOL GADURewardedIsPreloadedAdAvailable(const char *adUnitID) {
-  return [GADURewardedAd isPreloadedAdAvailable:GADUStringFromUTF8String(adUnitID)];
-}
-
-/// Assigns a preloaded rewarded ad corresponding to the given ad unit ID.
-void GADURewardedPreloadedAdWithAdUnitID(GADUTypeRewardedAdRef rewardedAd, const char *adUnitID) {
-  GADURewardedAd *internalRewardedAd = (__bridge GADURewardedAd *)rewardedAd;
-  [internalRewardedAd preloadedAdWithAdUnitID:GADUStringFromUTF8String(adUnitID)];
-}
-
-/// Returns whether an interstitial ad is preloaded for the given ad unit ID
-BOOL GAMUInterstitialIsPreloadedAdAvailable(const char *adUnitID) {
-  return [GAMUInterstitial isPreloadedAdAvailable:GADUStringFromUTF8String(adUnitID)];
-}
-
-/// Assigns a preloaded interstitial ad corresponding to the given ad unit ID.
-void GAMUInterstitialPreloadedAdWithAdUnitID(GADUTypeInterstitialRef interstitial,
-                                             const char *adUnitID) {
-  GAMUInterstitial *internalInterstitial = (__bridge GAMUInterstitial *)interstitial;
-  [internalInterstitial preloadedAdWithAdUnitID:GADUStringFromUTF8String(adUnitID)];
 }
 
 #endif  // GMA_PREVIEW_FEATURES
