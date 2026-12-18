@@ -170,6 +170,7 @@ namespace GoogleMobileAds.Android
                 Name = Insight.CuiName.AdLoaded,
                 Format = BannerFormat,
                 AdUnitId = this.adUnitId,
+                ResponseInfoClientProvider = GetResponseInfoClient,
             });
 
             if (this.OnAdLoaded != null)
@@ -186,6 +187,8 @@ namespace GoogleMobileAds.Android
                 Format = BannerFormat,
                 AdUnitId = this.adUnitId,
                 Success = false,
+                LoadAdErrorClientProvider =
+                    () => error != null ? new NextGenLoadAdErrorClient(error) : null,
             });
 
             if (this.OnAdFailedToLoad != null)
