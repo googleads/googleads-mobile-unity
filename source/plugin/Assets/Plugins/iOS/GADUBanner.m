@@ -48,15 +48,13 @@
 - (id)initWithSmartBannerSizeAndBannerClientReference:(GADUTypeBannerClientRef *)bannerClient
                                              adUnitID:(NSString *)adUnitID
                                            adPosition:(GADAdPosition)adPosition {
-  // Choose the correct Smart Banner constant according to orientation.
   UIInterfaceOrientation currentOrientation =
       [UIApplication sharedApplication].statusBarOrientation;
-  GADAdSize adSize;
-  if (UIInterfaceOrientationIsPortrait(currentOrientation)) {
-    adSize = kGADAdSizeSmartBannerPortrait;
-  } else {
-    adSize = kGADAdSizeSmartBannerLandscape;
-  }
+  GADUBannerOrientation orientation = UIInterfaceOrientationIsPortrait(currentOrientation)
+                                          ? kGADUBannerOrientationPortrait
+                                          : kGADUBannerOrientationLandscape;
+  GADAdSize adSize = [GADUPluginUtil largeAdaptiveAdSizeForWidth:kGADUAdSizeUseFullWidth
+                                                     orientation:orientation];
   return [self initWithBannerClientReference:bannerClient
                                     adUnitID:adUnitID
                                       adSize:adSize
@@ -66,15 +64,13 @@
 - (id)initWithSmartBannerSizeAndBannerClientReference:(GADUTypeBannerClientRef *)bannerClient
                                              adUnitID:(NSString *)adUnitID
                                      customAdPosition:(CGPoint)customAdPosition {
-  // Choose the correct Smart Banner constant according to orientation.
   UIInterfaceOrientation currentOrientation =
       [UIApplication sharedApplication].statusBarOrientation;
-  GADAdSize adSize;
-  if (UIInterfaceOrientationIsPortrait(currentOrientation)) {
-    adSize = kGADAdSizeSmartBannerPortrait;
-  } else {
-    adSize = kGADAdSizeSmartBannerLandscape;
-  }
+  GADUBannerOrientation orientation = UIInterfaceOrientationIsPortrait(currentOrientation)
+                                          ? kGADUBannerOrientationPortrait
+                                          : kGADUBannerOrientationLandscape;
+  GADAdSize adSize = [GADUPluginUtil largeAdaptiveAdSizeForWidth:kGADUAdSizeUseFullWidth
+                                                     orientation:orientation];
   return [self initWithBannerClientReference:bannerClient
                                     adUnitID:adUnitID
                                       adSize:adSize
