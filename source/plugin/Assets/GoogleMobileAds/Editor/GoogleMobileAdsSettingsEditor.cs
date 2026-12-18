@@ -16,6 +16,7 @@ namespace GoogleMobileAds.Editor
     SerializedProperty _appIdiOS;
     SerializedProperty _enableGradleBuildPreProcessor;
     SerializedProperty _enableKotlinXCoroutinesPackagingOption;
+    SerializedProperty _enableAndroidHardwareAcceleration;
     SerializedProperty _disableOptimizeInitialization;
     SerializedProperty _disableOptimizeAdLoading;
     SerializedProperty _userLanguage;
@@ -60,6 +61,8 @@ namespace GoogleMobileAds.Editor
           serializedObject.FindProperty("enableGradleBuildPreProcessor");
       _enableKotlinXCoroutinesPackagingOption =
           serializedObject.FindProperty("enableKotlinXCoroutinesPackagingOption");
+      _enableAndroidHardwareAcceleration =
+          serializedObject.FindProperty("enableAndroidHardwareAcceleration");
       _disableOptimizeInitialization = serializedObject.FindProperty("disableOptimizeInitialization");
       _disableOptimizeAdLoading = serializedObject.FindProperty("disableOptimizeAdLoading");
       _userLanguage = serializedObject.FindProperty("userLanguage");
@@ -207,6 +210,15 @@ namespace GoogleMobileAds.Editor
             localization.ForKey("ENABLE_KOTLINX_COROUTINES_PACKAGING_OPTION_HELPBOX"),
             MessageType.Info);
       }
+
+      EditorGUILayout.PropertyField(
+          _enableAndroidHardwareAcceleration,
+          new GUIContent(
+              localization.ForKey("ENABLE_ANDROID_HARDWARE_ACCELERATION_SETTING")));
+
+      EditorGUILayout.HelpBox(
+          localization.ForKey("ENABLE_ANDROID_HARDWARE_ACCELERATION_HELPBOX"),
+          MessageType.Info);
 
       EditorGUILayout.PropertyField(
           _disableOptimizeInitialization,
