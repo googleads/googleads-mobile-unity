@@ -480,6 +480,7 @@ namespace GoogleMobileAds.Android {
           bundle.Call("putString", entry.Key, entry.Value);
         }
       }
+      Utils.PutTestLaunchExtras(bundle);
 
       bundle.Call("putString", "is_unity", "1");
 
