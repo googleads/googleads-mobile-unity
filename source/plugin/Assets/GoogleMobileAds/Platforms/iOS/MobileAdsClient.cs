@@ -30,8 +30,6 @@ namespace GoogleMobileAds.iOS
         private readonly IInsightsEmitter _insightsEmitter = InsightsEmitter.Instance;
         private readonly ITracer _tracer;
         private readonly AsyncTraceScope _asyncTraceScope;
-        private Action<PreloadConfiguration> adAvailableAction;
-        private Action<PreloadConfiguration> adsExhaustedAction;
         private Action<AdInspectorErrorClientEventArgs> adInspectorClosedAction;
         private Action<IInitializationStatusClient> initCompleteAction;
         private IntPtr mobileAdsClientPtr;
@@ -39,10 +37,6 @@ namespace GoogleMobileAds.iOS
                                                              IntPtr errorRef);
         internal delegate void GADUInitializationCompleteCallback(IntPtr mobileAdsClient,
                                                                   IntPtr initStatusClient);
-        internal delegate void GADUAdAvailableCallback(IntPtr mobileAdsClient,
-                                                       IntPtr preloadConfigClient);
-        internal delegate void GADUAdsExhaustedCallback(IntPtr mobileAdsClient,
-                                                        IntPtr preloadConfigClient);
 
         private MobileAdsClient()
         {
@@ -124,30 +118,7 @@ namespace GoogleMobileAds.iOS
                             Action<PreloadConfiguration> onAdAvailable,
                             Action<PreloadConfiguration> onAdsExhausted)
         {
-            this.adAvailableAction = onAdAvailable;
-            this.adsExhaustedAction = onAdsExhausted;
-            IntPtr[] configurationsArray = new IntPtr[configurations.Count];
-            for (int configIndex = 0; configIndex < configurations.Count; configIndex++)
-            {
-                PreloadConfiguration preloadConfig = configurations[configIndex];
-                IntPtr preloadConfigRef = Externs.GADUCreatePreloadConfiguration();
-                PreloadConfigurationClient preloadConfigurationClient =
-                        new PreloadConfigurationClient(preloadConfigRef)
-                        {
-                            AdUnitId = preloadConfig.AdUnitId,
-#pragma warning disable 0612
-                            Format = preloadConfig.Format,
-#pragma warning restore 0612
-                            BufferSize = preloadConfig.BufferSize
-                        };
-                if (preloadConfig.Request != null)
-                {
-                    preloadConfigurationClient.Request = preloadConfig.Request;
-                }
-                configurationsArray[configIndex] = preloadConfigurationClient.preloadConfigurationPtr;
-            }
-            Externs.GADUPreloadWithCallback(this.mobileAdsClientPtr, configurationsArray,
-                    configurations.Count, AdAvailableCallback, AdsExhaustedCallback);
+            UnityEngine.Debug.LogWarning("Preloading using this API is not supported on iOS.");
         }
 
 #endif
@@ -156,44 +127,6 @@ namespace GoogleMobileAds.iOS
         {
             adInspectorClosedAction = onAdInspectorClosed;
             Externs.GADUPresentAdInspector(this.mobileAdsClientPtr, AdInspectorClosedCallback);
-        }
-
-        [MonoPInvokeCallback(typeof(GADUAdAvailableCallback))]
-        private static void AdAvailableCallback(IntPtr mobileAdsClient, IntPtr config)
-        {
-            MobileAdsClient client = IntPtrToMobileAdsClient(mobileAdsClient);
-            if (client.adAvailableAction != null)
-            {
-                PreloadConfigurationClient preloadConfigClient =
-                        new PreloadConfigurationClient(config);
-                client.adAvailableAction(new PreloadConfiguration()
-                {
-                    AdUnitId = preloadConfigClient.AdUnitId,
-#pragma warning disable 0612
-                    Format = preloadConfigClient.Format,
-#pragma warning restore 0612
-                    BufferSize = preloadConfigClient.BufferSize
-                });
-            }
-        }
-
-        [MonoPInvokeCallback(typeof(GADUAdsExhaustedCallback))]
-        private static void AdsExhaustedCallback(IntPtr mobileAdsClient, IntPtr config)
-        {
-            MobileAdsClient client = IntPtrToMobileAdsClient(mobileAdsClient);
-            if (client.adsExhaustedAction != null)
-            {
-                PreloadConfigurationClient preloadConfigClient =
-                        new PreloadConfigurationClient(config);
-                client.adsExhaustedAction(new PreloadConfiguration()
-                {
-                    AdUnitId = preloadConfigClient.AdUnitId,
-#pragma warning disable 0612
-                    Format = preloadConfigClient.Format,
-#pragma warning restore 0612
-                    BufferSize = preloadConfigClient.BufferSize
-                });
-            }
         }
 
         [MonoPInvokeCallback(typeof(GADUAdInspectorClosedCallback))]

@@ -1,6 +1,12 @@
 Google Mobile Ads Unity Plugin Change Log
 
 **************
+Version Next
+**************
+
+- Removed deprecated iOS V1 preloading native wrappers and returned `null` safely from `PollAd` when no preloaded ad is available.
+
+**************
 Version 11.8.0
 **************
 
