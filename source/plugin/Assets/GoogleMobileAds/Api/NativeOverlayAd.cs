@@ -107,12 +107,12 @@ namespace GoogleMobileAds.Api
             var client = MobileAds.GetClientFactory().BuildNativeOverlayAdClient();
             client.OnAdLoaded += () =>
             {
-                MobileAds.RaiseAction(() => { adLoadCallback(new NativeOverlayAd(client), null); });
+                adLoadCallback(new NativeOverlayAd(client), null);
             };
             client.OnAdFailedToLoad += (error) =>
             {
                 var loadAdError = new LoadAdError(error.LoadAdErrorClient);
-                MobileAds.RaiseAction(() => { adLoadCallback(null, loadAdError); });
+                adLoadCallback(null, loadAdError);
             };
             client.Load(adUnitId, request, options);
         }
@@ -294,57 +294,42 @@ namespace GoogleMobileAds.Api
         {
             _client.OnAdClicked += () =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAdClicked != null)
                 {
-                    if (OnAdClicked != null)
-                    {
-                        OnAdClicked();
-                    }
-                });
+                    OnAdClicked();
+                }
             };
 
             _client.OnAdDidRecordImpression += () =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAdImpressionRecorded != null)
                 {
-                    if (OnAdImpressionRecorded != null)
-                    {
-                        OnAdImpressionRecorded();
-                    }
-                });
+                    OnAdImpressionRecorded();
+                }
             };
 
             _client.OnAdDidDismissFullScreenContent += () =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAdFullScreenContentClosed != null)
                 {
-                    if (OnAdFullScreenContentClosed != null)
-                    {
-                        OnAdFullScreenContentClosed();
-                    }
-                });
+                    OnAdFullScreenContentClosed();
+                }
             };
 
             _client.OnAdDidPresentFullScreenContent += () =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAdFullScreenContentOpened != null)
                 {
-                    if (OnAdFullScreenContentOpened != null)
-                    {
-                        OnAdFullScreenContentOpened();
-                    }
-                });
+                    OnAdFullScreenContentOpened();
+                }
             };
 
             _client.OnPaidEvent += (adValue) =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAdPaid != null)
                 {
-                    if (OnAdPaid != null)
-                    {
-                        OnAdPaid(adValue);
-                    }
-                });
+                    OnAdPaid(adValue);
+                }
             };
         }
     }
