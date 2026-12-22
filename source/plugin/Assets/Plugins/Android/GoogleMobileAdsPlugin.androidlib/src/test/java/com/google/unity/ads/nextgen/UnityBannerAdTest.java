@@ -3,7 +3,6 @@ package com.google.unity.ads.nextgen;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.util.concurrent.MoreExecutors.directExecutor;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
@@ -48,9 +47,10 @@ public final class UnityBannerAdTest {
   @Rule public final MockitoRule mocks = MockitoJUnit.rule();
 
   private Activity activity;
+  private View fakeAdView;
   @Mock private UnityBannerAdCallback mockCallback;
   @Mock private BannerAd mockBannerAd;
-  @Mock private AdWrapper<BannerAd> mockAdWrapper;
+  @Mock private AdViewWrapper mockAdViewWrapper;
 
   @Captor private ArgumentCaptor<AdLoadCallback<BannerAd>> adLoadCallbackCaptor;
   @Captor private ArgumentCaptor<BannerAdEventCallback> adEventCallbackCaptor;
@@ -61,7 +61,11 @@ public final class UnityBannerAdTest {
   @Before
   public void setUp() {
     activity = Robolectric.buildActivity(Activity.class).create().start().resume().visible().get();
-    unityBannerAd = new UnityBannerAd(activity, mockCallback, mockAdWrapper, directExecutor());
+    fakeAdView = new View(activity);
+    when(mockAdViewWrapper.getView()).thenReturn(fakeAdView);
+    unityBannerAd =
+        new UnityBannerAd(
+            activity, mockCallback, ignoredActivity -> mockAdViewWrapper, directExecutor());
     bannerAdRequest = new BannerAdRequest.Builder("test-ad-unit", AdSize.BANNER).build();
   }
 
@@ -70,32 +74,32 @@ public final class UnityBannerAdTest {
   }
 
   private View simulateAdLoadSuccess(AdSize adSize) {
-    View fakeView = new View(activity);
-    when(mockBannerAd.getView(activity)).thenReturn(fakeView);
     when(mockBannerAd.getAdSize()).thenReturn(adSize);
 
     unityBannerAd.load(bannerAdRequest);
-    verify(mockAdWrapper).load(eq(bannerAdRequest), adLoadCallbackCaptor.capture());
+    ShadowLooper.idleMainLooper();
+    verify(mockAdViewWrapper).loadAd(eq(bannerAdRequest), adLoadCallbackCaptor.capture());
     adLoadCallbackCaptor.getValue().onAdLoaded(mockBannerAd);
-    return fakeView;
+    return fakeAdView;
   }
 
   @Test
   public void testLoad_onAdLoaded() {
-    View fakeView = simulateAdLoadSuccess();
+    View adView = simulateAdLoadSuccess();
 
     verify(mockCallback, timeout(1000)).onAdLoaded();
 
     ShadowLooper.idleMainLooper();
-    verify(mockBannerAd).getView(activity);
-    assertThat(fakeView.getVisibility()).isEqualTo(View.VISIBLE);
+    assertThat(adView.getVisibility()).isEqualTo(View.VISIBLE);
+    assertThat(adView.getParent()).isNotNull();
   }
 
   @Test
   public void testLoad_onAdFailedToLoad() {
     unityBannerAd.load(bannerAdRequest);
+    ShadowLooper.idleMainLooper();
 
-    verify(mockAdWrapper).load(eq(bannerAdRequest), adLoadCallbackCaptor.capture());
+    verify(mockAdViewWrapper).loadAd(eq(bannerAdRequest), adLoadCallbackCaptor.capture());
     LoadAdError loadAdError =
         new LoadAdError(LoadAdError.ErrorCode.INTERNAL_ERROR, "domain", /* responseInfo= */ null);
     adLoadCallbackCaptor.getValue().onAdFailedToLoad(loadAdError);
@@ -105,14 +109,13 @@ public final class UnityBannerAdTest {
 
   @Test
   public void testShow_whenAdLoaded_setsVisibilityAndPosition() {
-    View fakeView = simulateAdLoadSuccess();
+    View adView = simulateAdLoadSuccess();
 
     unityBannerAd.show();
     ShadowLooper.idleMainLooper();
 
-    verify(mockBannerAd, atLeastOnce()).getView(activity);
-
-    assertThat(fakeView.getVisibility()).isEqualTo(View.VISIBLE);
+    assertThat(adView.getVisibility()).isEqualTo(View.VISIBLE);
+    assertThat(adView.getParent()).isNotNull();
   }
 
   @Test
@@ -227,23 +230,59 @@ public final class UnityBannerAdTest {
   }
 
   @Test
-  public void testDestroy_callsBannerAdDestroy() {
+  public void testDestroy_callsAdViewDestroy() {
     View unusedView = simulateAdLoadSuccess();
 
     unityBannerAd.destroy();
+    ShadowLooper.idleMainLooper();
+
+    verify(mockAdViewWrapper).destroy();
+  }
+
+  @Test
+  public void testDestroy_whenBannerAdIsNull_destroysAdViewOnly() {
+    unityBannerAd.load(bannerAdRequest);
+    ShadowLooper.idleMainLooper();
+
+    unityBannerAd.destroy();
+    ShadowLooper.idleMainLooper();
+
+    verify(mockAdViewWrapper).destroy();
+    verify(mockBannerAd, never()).destroy();
+  }
+
+  @Test
+  public void testDestroy_withPreloadedAdBeforeLoad_destroysPreloadedAd() {
+    UnityBannerAd preloadedAd =
+        new UnityBannerAd(
+            activity,
+            mockCallback,
+            ignoredActivity -> mockAdViewWrapper,
+            directExecutor(),
+            mockBannerAd);
+
+    preloadedAd.destroy();
     ShadowLooper.idleMainLooper();
 
     verify(mockBannerAd).destroy();
   }
 
   @Test
-  public void testDestroy_whenBannerAdIsNull_doesNothing() {
-    unityBannerAd.load(bannerAdRequest);
+  public void testLoad_withPreloadedAd_registersBannerAdOnAdView() {
+    UnityBannerAd preloadedAd =
+        new UnityBannerAd(
+            activity,
+            mockCallback,
+            ignoredActivity -> mockAdViewWrapper,
+            directExecutor(),
+            mockBannerAd);
 
-    unityBannerAd.destroy();
+    preloadedAd.load(bannerAdRequest);
     ShadowLooper.idleMainLooper();
 
-    verify(mockBannerAd, never()).destroy();
+    verify(mockAdViewWrapper).registerBannerAd(mockBannerAd, activity);
+    verify(mockAdViewWrapper, never()).loadAd(eq(bannerAdRequest), adLoadCallbackCaptor.capture());
+    verify(mockCallback, timeout(1000)).onAdLoaded();
   }
 
   @Test
@@ -251,18 +290,18 @@ public final class UnityBannerAdTest {
     unityBannerAd.show();
     ShadowLooper.idleMainLooper();
 
-    verify(mockBannerAd, never()).getView(activity);
+    assertThat(fakeAdView.getParent()).isNull();
   }
 
   @Test
   public void testLoad_whenHidden_doesNotShowAutomatically() {
     unityBannerAd.hidden = true;
 
-    View unusedView = simulateAdLoadSuccess();
+    View adView = simulateAdLoadSuccess();
 
     ShadowLooper.idleMainLooper();
 
-    verify(mockBannerAd, never()).getView(activity);
+    assertThat(adView.getParent()).isNull();
   }
 
   @Test
@@ -349,10 +388,9 @@ public final class UnityBannerAdTest {
   @Test
   @Config(sdk = 27)
   public void testGetSafeInsets_sdkLessThanP_returnsEmptyInsets() {
-    View fakeView = new View(activity);
-    when(mockBannerAd.getView(activity)).thenReturn(fakeView);
     unityBannerAd.load(bannerAdRequest);
-    verify(mockAdWrapper).load(eq(bannerAdRequest), adLoadCallbackCaptor.capture());
+    ShadowLooper.idleMainLooper();
+    verify(mockAdViewWrapper).loadAd(eq(bannerAdRequest), adLoadCallbackCaptor.capture());
     adLoadCallbackCaptor.getValue().onAdLoaded(mockBannerAd);
 
     unityBannerAd.create(PluginUtils.POSITION_TOP);
@@ -364,9 +402,9 @@ public final class UnityBannerAdTest {
     assertThat(params.rightMargin).isEqualTo(0);
     assertThat(params.bottomMargin).isEqualTo(0);
 
-    // Verify that setLayoutParams was called on the fakeView.
-    assertThat(fakeView.getLayoutParams()).isInstanceOf(FrameLayout.LayoutParams.class);
-    FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) fakeView.getLayoutParams();
+    // Verify that setLayoutParams was called on the fakeAdView.
+    assertThat(fakeAdView.getLayoutParams()).isInstanceOf(FrameLayout.LayoutParams.class);
+    FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) fakeAdView.getLayoutParams();
     assertThat(layoutParams.leftMargin).isEqualTo(0);
     assertThat(layoutParams.topMargin).isEqualTo(0);
     assertThat(layoutParams.rightMargin).isEqualTo(0);
@@ -375,13 +413,11 @@ public final class UnityBannerAdTest {
 
   @Test
   public void testGetHeightInPixels_whenTaskThrowsException_returnsNegativeOne() {
-    View fakeView = new View(activity);
-    when(mockBannerAd.getView(activity)).thenReturn(fakeView);
-
     when(mockBannerAd.getAdSize()).thenThrow(new RuntimeException("Test Exception"));
 
     unityBannerAd.load(bannerAdRequest);
-    verify(mockAdWrapper).load(eq(bannerAdRequest), adLoadCallbackCaptor.capture());
+    ShadowLooper.idleMainLooper();
+    verify(mockAdViewWrapper).loadAd(eq(bannerAdRequest), adLoadCallbackCaptor.capture());
     adLoadCallbackCaptor.getValue().onAdLoaded(mockBannerAd);
 
     assertThat(unityBannerAd.getHeightInPixels()).isEqualTo(-1.0f);
@@ -389,13 +425,11 @@ public final class UnityBannerAdTest {
 
   @Test
   public void testGetWidthInPixels_whenTaskThrowsException_returnsNegativeOne() {
-    View fakeView = new View(activity);
-    when(mockBannerAd.getView(activity)).thenReturn(fakeView);
-
     when(mockBannerAd.getAdSize()).thenThrow(new RuntimeException("Test Exception"));
 
     unityBannerAd.load(bannerAdRequest);
-    verify(mockAdWrapper).load(eq(bannerAdRequest), adLoadCallbackCaptor.capture());
+    ShadowLooper.idleMainLooper();
+    verify(mockAdViewWrapper).loadAd(eq(bannerAdRequest), adLoadCallbackCaptor.capture());
     adLoadCallbackCaptor.getValue().onAdLoaded(mockBannerAd);
 
     assertThat(unityBannerAd.getWidthInPixels()).isEqualTo(-1.0f);
@@ -411,14 +445,16 @@ public final class UnityBannerAdTest {
     unityBannerAd.destroy();
     ShadowLooper.idleMainLooper();
 
-    verify(mockBannerAd).destroy();
+    verify(mockAdViewWrapper).destroy();
   }
 
   @Test
   @Config(sdk = 28)
   public void testGetSafeInsets_whenWindowIsNull_returnsZeroInsets() {
     shadowOf(activity).setWindow(null);
-    UnityBannerAd ad = new UnityBannerAd(activity, mockCallback, mockAdWrapper, directExecutor());
+    UnityBannerAd ad =
+        new UnityBannerAd(
+            activity, mockCallback, ignoredActivity -> mockAdViewWrapper, directExecutor());
     ad.create(PluginUtils.POSITION_TOP);
 
     FrameLayout.LayoutParams params = ad.getLayoutParams();
@@ -478,8 +514,9 @@ public final class UnityBannerAdTest {
   @Test
   public void testDestroy_beforeAdLoaded_destroysAdOnLoad() {
     unityBannerAd.load(bannerAdRequest);
+    ShadowLooper.idleMainLooper();
 
-    verify(mockAdWrapper).load(eq(bannerAdRequest), adLoadCallbackCaptor.capture());
+    verify(mockAdViewWrapper).loadAd(eq(bannerAdRequest), adLoadCallbackCaptor.capture());
 
     // Call destroy before onAdLoaded fires
     unityBannerAd.destroy();
@@ -533,15 +570,15 @@ public final class UnityBannerAdTest {
     unityBannerAd.destroy();
     ShadowLooper.idleMainLooper();
 
-    Field adViewField = UnityBannerAd.class.getDeclaredField("adView");
-    adViewField.setAccessible(true);
-    View adView = (View) adViewField.get(unityBannerAd);
+    Field adViewWrapperField = UnityBannerAd.class.getDeclaredField("adViewWrapper");
+    adViewWrapperField.setAccessible(true);
+    AdViewWrapper adViewWrapper = (AdViewWrapper) adViewWrapperField.get(unityBannerAd);
 
     Field bannerLayoutField = UnityBannerAd.class.getDeclaredField("bannerLayout");
     bannerLayoutField.setAccessible(true);
     FrameLayout bannerLayout = (FrameLayout) bannerLayoutField.get(unityBannerAd);
 
-    assertThat(adView).isNull();
+    assertThat(adViewWrapper).isNull();
     assertThat(bannerLayout).isNull();
   }
 
@@ -563,9 +600,9 @@ public final class UnityBannerAdTest {
     isDestroyedField.setAccessible(true);
     boolean isDestroyed = (boolean) isDestroyedField.get(unityBannerAd);
 
-    Field adViewField = UnityBannerAd.class.getDeclaredField("adView");
-    adViewField.setAccessible(true);
-    View adView = (View) adViewField.get(unityBannerAd);
+    Field adViewWrapperField = UnityBannerAd.class.getDeclaredField("adViewWrapper");
+    adViewWrapperField.setAccessible(true);
+    AdViewWrapper adViewWrapper = (AdViewWrapper) adViewWrapperField.get(unityBannerAd);
 
     Field bannerLayoutField = UnityBannerAd.class.getDeclaredField("bannerLayout");
     bannerLayoutField.setAccessible(true);
@@ -577,7 +614,7 @@ public final class UnityBannerAdTest {
         (View.OnLayoutChangeListener) layoutChangeListenerField.get(unityBannerAd);
 
     assertThat(isDestroyed).isTrue();
-    assertThat(adView).isNull();
+    assertThat(adViewWrapper).isNull();
     assertThat(bannerLayout).isNull();
     assertThat(layoutChangeListener).isNull();
   }

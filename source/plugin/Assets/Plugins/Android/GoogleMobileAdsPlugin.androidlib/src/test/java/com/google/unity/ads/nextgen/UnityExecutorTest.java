@@ -171,31 +171,33 @@ public final class UnityExecutorTest {
 
   @Test
   public void testBannerAd_runsCallbackOnSharedExecutor() throws Exception {
-    AdWrapper<BannerAd> mockWrapper = mock(AdWrapper.class);
+    AdViewWrapper mockAdViewWrapper = mock(AdViewWrapper.class);
     ArgumentCaptor<AdLoadCallback<BannerAd>> captor = ArgumentCaptor.forClass(AdLoadCallback.class);
 
-    verifyCallbackRunsOnSharedExecutor(
-        (activity, callbackThread, latch) -> {
-          UnityBannerAdCallback testCallback = mock(UnityBannerAdCallback.class);
-          doAnswer(
-                  invocation -> {
-                    callbackThread.set(Thread.currentThread());
-                    latch.countDown();
-                    return null;
-                  })
-              .when(testCallback)
-              .onAdLoaded();
+    verifyCallbackRunsOnSharedExecutor((activity, callbackThread, latch) -> {
+      UnityBannerAdCallback testCallback = mock(UnityBannerAdCallback.class);
+      doAnswer(invocation -> {
+            callbackThread.set(Thread.currentThread());
+            latch.countDown();
+            return null;
+          })
+          .when(testCallback)
+          .onAdLoaded();
 
-          BannerAd mockBannerAd = mock(BannerAd.class);
-          View fakeView = new View(activity);
-          when(mockBannerAd.getView(any(Activity.class))).thenReturn(fakeView);
+      BannerAd mockBannerAd = mock(BannerAd.class);
+      View fakeView = new View(activity);
+      when(mockAdViewWrapper.getView()).thenReturn(fakeView);
 
-          UnityBannerAd ad =
-              new UnityBannerAd(activity, testCallback, mockWrapper, UnityExecutor.getExecutor());
-          ad.load(new BannerAdRequest.Builder("test-ad-unit", AdSize.BANNER).build());
-          verify(mockWrapper).load(any(AdRequest.class), captor.capture());
-          return () -> captor.getValue().onAdLoaded(mockBannerAd);
-        });
+      UnityBannerAd ad =
+          new UnityBannerAd(
+              activity,
+              testCallback,
+              ignoredActivity -> mockAdViewWrapper,
+              UnityExecutor.getExecutor());
+      ad.load(new BannerAdRequest.Builder("test-ad-unit", AdSize.BANNER).build());
+      verify(mockAdViewWrapper).loadAd(any(BannerAdRequest.class), captor.capture());
+      return () -> captor.getValue().onAdLoaded(mockBannerAd);
+    });
   }
 
   @Test

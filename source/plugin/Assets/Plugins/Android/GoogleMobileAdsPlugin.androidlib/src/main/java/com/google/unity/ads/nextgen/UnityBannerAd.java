@@ -26,6 +26,7 @@ import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView;
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd;
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdEventCallback;
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest;
@@ -55,15 +56,17 @@ public class UnityBannerAd {
   /** The {@link BannerAd} to display to the user. */
   private BannerAd bannerAd;
 
-  /** The {@link AdWrapper} used to load ads. */
-  private final AdWrapper<BannerAd> adWrapper;
+  /** An optional preloaded {@link BannerAd} waiting to be registered on load. */
+  @Nullable private BannerAd preloadedBannerAd;
+
+  /** Factory for creating the underlying {@link AdView}. */
+  private final AdViewWrapper.Factory adViewFactory;
 
   /** The executor for running callbacks. */
   private final Executor executor;
 
-  /** The {@link View} that contains the banner ad. */
-  private View adView;
-
+  /** The {@link AdViewWrapper} holding the {@link AdView} for this banner. */
+  @Nullable private AdViewWrapper adViewWrapper;
 
   /** A code indicating where to place the ad. */
   private int positionCode;
@@ -102,22 +105,37 @@ public class UnityBannerAd {
   private View.OnLayoutChangeListener layoutChangeListener;
 
   public UnityBannerAd(Activity activity, UnityBannerAdCallback callback) {
-    this(activity, callback, AdWrapper.forBanner(), UnityExecutor.getExecutor());
+    this(
+        activity,
+        callback,
+        AdViewWrapper::new,
+        UnityExecutor.getExecutor(),
+        /* preloadedBannerAd= */ null);
   }
 
-  UnityBannerAd(Activity activity, UnityBannerAdCallback callback, AdWrapper<BannerAd> adWrapper) {
-    this(activity, callback, adWrapper, UnityExecutor.getExecutor());
+  UnityBannerAd(Activity activity, UnityBannerAdCallback callback, BannerAd preloadedBannerAd) {
+    this(activity, callback, AdViewWrapper::new, UnityExecutor.getExecutor(), preloadedBannerAd);
   }
 
   UnityBannerAd(
       Activity activity,
       UnityBannerAdCallback callback,
-      AdWrapper<BannerAd> adWrapper,
+      AdViewWrapper.Factory adViewFactory,
       Executor executor) {
+    this(activity, callback, adViewFactory, executor, /* preloadedBannerAd= */ null);
+  }
+
+  UnityBannerAd(
+      Activity activity,
+      UnityBannerAdCallback callback,
+      AdViewWrapper.Factory adViewFactory,
+      Executor executor,
+      @Nullable BannerAd preloadedBannerAd) {
     unityPlayerActivity = activity;
     this.callback = callback;
-    this.adWrapper = adWrapper;
+    this.adViewFactory = adViewFactory;
     this.executor = executor;
+    this.preloadedBannerAd = preloadedBannerAd;
   }
 
   /**
@@ -147,132 +165,148 @@ public class UnityBannerAd {
 
   protected void load(final BannerAdRequest adRequest) {
     isDestroyed = false;
-    adWrapper.load(
-        adRequest,
+    AdLoadCallback<BannerAd> loadCallback =
         new AdLoadCallback<BannerAd>() {
           @Override
           public void onAdLoaded(@NonNull BannerAd ad) {
-            if (isDestroyed) {
-              ad.destroy();
-              return;
-            }
-            bannerAd = ad;
-            if (!hidden) {
-              show();
-            }
-            executor.execute(
-                () -> {
-                  if (callback != null) {
-                    callback.onAdLoaded();
-                  }
-                });
-
-            ad.setAdEventCallback(
-                new BannerAdEventCallback() {
-                  @Override
-                  public void onAdImpression() {
-                    executor.execute(
-                        () -> {
-                          if (callback != null) {
-                            callback.onAdImpression();
-                          }
-                        });
-                  }
-
-                  @Override
-                  public void onAdClicked() {
-                    executor.execute(
-                        () -> {
-                          if (callback != null) {
-                            callback.onAdClicked();
-                          }
-                        });
-                  }
-
-                  @Override
-                  public void onAdShowedFullScreenContent() {
-                    executor.execute(
-                        () -> {
-                          if (callback != null) {
-                            callback.onAdOpened();
-                          }
-                        });
-                  }
-
-                  @Override
-                  public void onAdDismissedFullScreenContent() {
-                    executor.execute(
-                        () -> {
-                          if (callback != null) {
-                            callback.onAdClosed();
-                          }
-                        });
-                  }
-
-                  @Override
-                  public void onAdPaid(@NonNull AdValue adValue) {
-                    executor.execute(
-                        () -> {
-                          if (callback != null) {
-                            callback.onPaidEvent(
-                                Util.getAdValuePrecisionType(adValue.getPrecisionType()),
-                                adValue.getValueMicros(),
-                                adValue.getCurrencyCode());
-                          }
-                        });
-                  }
-
-                  @Override
-                  public void onAppEvent(@NonNull String name, @Nullable String data) {
-                    executor.execute(
-                        () -> {
-                          if (callback != null) {
-                            callback.onAppEvent(name, data);
-                          }
-                        });
-                  }
-                });
+            handleAdLoaded(ad);
           }
 
           @Override
           public void onAdFailedToLoad(@NonNull LoadAdError adError) {
-            executor.execute(
-                () -> {
-                  if (callback != null) {
-                    callback.onAdFailedToLoad(adError);
-                  }
-                });
+            executor.execute(() -> {
+              if (callback != null) {
+                callback.onAdFailedToLoad(adError);
+              }
+            });
           }
-        });
+        };
+
+    unityPlayerActivity.runOnUiThread(() -> {
+      if (isDestroyed) {
+        return;
+      }
+      if (adViewWrapper == null) {
+        adViewWrapper = adViewFactory.create(unityPlayerActivity);
+      }
+      if (preloadedBannerAd != null) {
+        BannerAd adToRegister = preloadedBannerAd;
+        preloadedBannerAd = null;
+        adViewWrapper.registerBannerAd(adToRegister, unityPlayerActivity);
+        handleAdLoaded(adToRegister);
+      } else {
+        adViewWrapper.loadAd(adRequest, loadCallback);
+      }
+    });
     setLayoutChangeListener();
   }
 
-  protected void show() {
-    unityPlayerActivity.runOnUiThread(
-        () -> {
-          if (bannerAd == null) {
-            Log.w(PluginUtils.LOGTAG, "Tried to show banner before ad was ready.");
-            return;
+  private void handleAdLoaded(@NonNull BannerAd ad) {
+    if (isDestroyed) {
+      ad.destroy();
+      return;
+    }
+    bannerAd = ad;
+    if (!hidden) {
+      show();
+    }
+    executor.execute(() -> {
+      if (callback != null) {
+        callback.onAdLoaded();
+      }
+    });
+
+    ad.setAdEventCallback(
+        new BannerAdEventCallback() {
+          @Override
+          public void onAdImpression() {
+            executor.execute(() -> {
+              if (callback != null) {
+                callback.onAdImpression();
+              }
+            });
           }
 
-          if (bannerLayout == null) {
-            bannerLayout = new FrameLayout(unityPlayerActivity);
+          @Override
+          public void onAdClicked() {
+            executor.execute(() -> {
+              if (callback != null) {
+                callback.onAdClicked();
+              }
+            });
           }
 
-          if (bannerLayout.getParent() == null) {
-            unityPlayerActivity.addContentView(
-                bannerLayout,
-                new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+          @Override
+          public void onAdShowedFullScreenContent() {
+            executor.execute(() -> {
+              if (callback != null) {
+                callback.onAdOpened();
+              }
+            });
           }
 
-          adView = bannerAd.getView(unityPlayerActivity);
-          bannerLayout.removeAllViews();
-          bannerLayout.addView(adView);
-          adView.setVisibility(View.VISIBLE);
-          updatePosition();
-          hidden = false;
+          @Override
+          public void onAdDismissedFullScreenContent() {
+            executor.execute(() -> {
+              if (callback != null) {
+                callback.onAdClosed();
+              }
+            });
+          }
+
+          @Override
+          public void onAdPaid(@NonNull AdValue adValue) {
+            executor.execute(() -> {
+              if (callback != null) {
+                callback.onPaidEvent(
+                    Util.getAdValuePrecisionType(adValue.getPrecisionType()),
+                    adValue.getValueMicros(),
+                    adValue.getCurrencyCode());
+              }
+            });
+          }
+
+          @Override
+          public void onAppEvent(@NonNull String name, @Nullable String data) {
+            executor.execute(() -> {
+              if (callback != null) {
+                callback.onAppEvent(name, data);
+              }
+            });
+          }
         });
+  }
+
+  protected void show() {
+    unityPlayerActivity.runOnUiThread(() -> {
+      if (bannerAd == null || adViewWrapper == null) {
+        Log.w(PluginUtils.LOGTAG, "Tried to show banner before ad was ready.");
+        return;
+      }
+
+      if (bannerLayout == null) {
+        bannerLayout = new FrameLayout(unityPlayerActivity);
+      }
+
+      if (bannerLayout.getParent() == null) {
+        unityPlayerActivity.addContentView(
+            bannerLayout,
+            new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+      }
+
+      View adView = adViewWrapper.getView();
+      if (adView.getParent() != bannerLayout) {
+        if (adView.getParent() instanceof ViewGroup) {
+          ((ViewGroup) adView.getParent()).removeView(adView);
+        }
+        bannerLayout.removeAllViews();
+        bannerLayout.addView(adView);
+      }
+      adView.setVisibility(View.VISIBLE);
+      hidden = false;
+      updatePosition();
+    });
   }
 
   protected void hide() {
@@ -297,17 +331,16 @@ public class UnityBannerAd {
 
   /** Update the {@link AdView} position based on current parameters. */
   private void updatePosition() {
-    if (adView == null || hidden) {
+    if (adViewWrapper == null || hidden) {
       return;
     }
-    unityPlayerActivity.runOnUiThread(
-        new Runnable() {
-          @Override
-          public void run() {
-            FrameLayout.LayoutParams layoutParams = getLayoutParams();
-            adView.setLayoutParams(layoutParams);
-          }
-        });
+    unityPlayerActivity.runOnUiThread(() -> {
+      if (adViewWrapper == null || hidden) {
+        return;
+      }
+      FrameLayout.LayoutParams layoutParams = getLayoutParams();
+      adViewWrapper.getView().setLayoutParams(layoutParams);
+    });
   }
 
   /**
@@ -415,23 +448,26 @@ public class UnityBannerAd {
   /** Destroys the {@link AdView}. */
   public void destroy() {
     isDestroyed = true;
-    unityPlayerActivity.runOnUiThread(
-        () -> {
-          if (bannerLayout != null) {
-            if (adView != null) {
-              bannerLayout.removeView(adView);
-              adView = null;
-            }
-            if (bannerLayout.getParent() != null) {
-              ((ViewGroup) bannerLayout.getParent()).removeView(bannerLayout);
-            }
-            bannerLayout = null;
-          }
-          if (bannerAd != null) {
-            bannerAd.destroy();
-            bannerAd = null;
-          }
-        });
+    unityPlayerActivity.runOnUiThread(() -> {
+      if (bannerLayout != null) {
+        if (adViewWrapper != null) {
+          bannerLayout.removeView(adViewWrapper.getView());
+        }
+        if (bannerLayout.getParent() != null) {
+          ((ViewGroup) bannerLayout.getParent()).removeView(bannerLayout);
+        }
+        bannerLayout = null;
+      }
+      if (adViewWrapper != null) {
+        adViewWrapper.destroy();
+        adViewWrapper = null;
+      }
+      if (preloadedBannerAd != null) {
+        preloadedBannerAd.destroy();
+        preloadedBannerAd = null;
+      }
+      bannerAd = null;
+    });
 
     unityPlayerActivity
         .getWindow()

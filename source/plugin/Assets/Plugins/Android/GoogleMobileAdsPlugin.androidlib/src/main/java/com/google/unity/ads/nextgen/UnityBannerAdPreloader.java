@@ -6,8 +6,6 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd;
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdPreloader;
-import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
-import com.google.android.libraries.ads.mobile.sdk.common.AdRequest;
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
 import com.google.android.libraries.ads.mobile.sdk.common.PreloadCallback;
 import com.google.android.libraries.ads.mobile.sdk.common.PreloadConfiguration;
@@ -32,12 +30,15 @@ public class UnityBannerAdPreloader {
 
   private final BannerAdPreloaderWrapper preloaderWrapper;
 
+  private final AdViewWrapper.Factory adViewFactory;
+
   public UnityBannerAdPreloader(Activity activity, UnityPreloadCallback preloadCallback) {
     this(
         activity,
         preloadCallback,
         new BannerAdPreloaderWrapper(),
-        UnityExecutor.getPreloaderExecutor());
+        UnityExecutor.getPreloaderExecutor(),
+        /* adViewFactory= */ null);
   }
 
   @VisibleForTesting
@@ -46,10 +47,21 @@ public class UnityBannerAdPreloader {
       UnityPreloadCallback preloadCallback,
       BannerAdPreloaderWrapper preloaderWrapper,
       ExecutorService service) {
+    this(activity, preloadCallback, preloaderWrapper, service, /* adViewFactory= */ null);
+  }
+
+  @VisibleForTesting
+  UnityBannerAdPreloader(
+      Activity activity,
+      UnityPreloadCallback preloadCallback,
+      BannerAdPreloaderWrapper preloaderWrapper,
+      ExecutorService service,
+      @Nullable AdViewWrapper.Factory adViewFactory) {
     this.activity = activity;
     this.preloadCallback = preloadCallback;
     this.service = service;
     this.preloaderWrapper = preloaderWrapper;
+    this.adViewFactory = adViewFactory;
   }
 
   public boolean start(String preloadId, PreloadConfiguration preloadConfiguration) {
@@ -97,22 +109,17 @@ public class UnityBannerAdPreloader {
     return preloaderWrapper.getNumAdsAvailable(preloadId);
   }
 
-  @SuppressWarnings("VisibleForTests")
   @Nullable
   public UnityBannerAd pollAd(String preloadId, UnityBannerAdCallback callback) {
     final BannerAd pooledAd = preloaderWrapper.pollAd(preloadId);
     if (pooledAd == null) {
       return null;
     }
-    AdWrapper<BannerAd> preloadedWrapper =
-        new AdWrapper<>(
-            new AdWrapper.AdLoader<BannerAd>() {
-              @Override
-              public void load(AdRequest adRequest, AdLoadCallback<BannerAd> loadCallback) {
-                loadCallback.onAdLoaded(pooledAd);
-              }
-            });
-    return new UnityBannerAd(activity, callback, preloadedWrapper);
+    if (adViewFactory != null) {
+      return new UnityBannerAd(
+          activity, callback, adViewFactory, UnityExecutor.getExecutor(), pooledAd);
+    }
+    return new UnityBannerAd(activity, callback, pooledAd);
   }
 
   @Nullable
