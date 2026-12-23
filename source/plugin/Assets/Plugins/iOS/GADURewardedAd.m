@@ -49,6 +49,23 @@
   self.rewardedAd.fullScreenContentDelegate = self;
 }
 
+#if GMA_PREVIEW_FEATURES
+
++ (BOOL)isPreloadedAdAvailable:(NSString *)adUnitID {
+  return [GADRewardedAd isPreloadedAdAvailable:adUnitID];
+}
+
+- (void)preloadedAdWithAdUnitID:(nonnull NSString *)adUnitID {
+  GADRewardedAd *rewardedAd = [GADRewardedAd preloadedAdWithAdUnitID:adUnitID];
+  if (!rewardedAd) {
+    NSLog(@"Preloaded ad failed to load for ad unit ID: %@", adUnitID);
+    return;
+  }
+  [self setRewardedAdAndConfigure:rewardedAd];
+}
+
+#endif  // GMA_PREVIEW_FEATURES
+
 - (void)loadWithAdUnitID:(nonnull NSString *)adUnitID request:(nonnull GADRequest *)request {
   __weak GADURewardedAd *weakSelf = self;
   [GADRewardedAd loadWithAdUnitID:adUnitID
