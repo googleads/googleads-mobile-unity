@@ -4,6 +4,8 @@ Google Mobile Ads Unity Plugin Change Log
 Version Next
 **************
 
+- Removed CocoaPods support. iOS dependencies are now resolved only with Swift Package Manager (SPM).
+
 - Removed deprecated iOS V1 preloading native wrappers and returned `null` safely from `PollAd` when no preloaded ad is available.
 - Breaking change: Removed deprecated `TagForChildDirectedTreatment` and `TagForUnderAgeOfConsent` from `RequestConfiguration`. Use `AgeRestrictedTreatment` instead.
 

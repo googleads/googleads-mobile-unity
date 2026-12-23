@@ -12,12 +12,4 @@
       <swiftPackage name="GoogleUserMessagingPlatform" replacesPod="GoogleUserMessagingPlatform"/>
     </remoteSwiftPackage>
   </remoteSwiftPackages>
-
-  <iosPods>
-    <iosPod name="GoogleUserMessagingPlatform" version="3.1.0">
-      <sources>
-        <source>https://cdn.cocoapods.org/</source>
-      </sources>
-    </iosPod>
-  </iosPods>
 </dependencies>
