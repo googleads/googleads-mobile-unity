@@ -47,9 +47,6 @@ UIInterfaceOrientation GADUUIInterfaceOrientationForGADUScreenOrientation(
 /// Returns the large anchored adaptive banner ad size for the given width and orientation.
 + (GADAdSize)largeAdaptiveAdSizeForWidth:(CGFloat)width orientation:(GADUBannerOrientation)orientation;
 
-/// Returns the ad size unchanged. Retained for compatibility with existing callers.
-+ (GADAdSize)safeAdSizeForAdSize:(GADAdSize)adSize;
-
 /// Return true if object is null.
 + (BOOL)isNull:(nullable id)object;
 

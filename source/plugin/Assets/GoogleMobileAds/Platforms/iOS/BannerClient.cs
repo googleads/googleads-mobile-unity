@@ -105,16 +105,6 @@ namespace GoogleMobileAds.iOS
 
             switch (adSize.AdType)
             {
-#pragma warning disable 0618
-                case AdSize.Type.SmartBanner:
-#pragma warning restore 0618
-                    this.BannerViewPtr = Externs.GADUCreateAnchoredAdaptiveBannerView(
-                            this.bannerClientPtr,
-                            adUnitId,
-                            AdSize.FullWidth,
-                            (int)Orientation.Current,
-                            (int)position);
-                    break;
                 case AdSize.Type.AnchoredAdaptive:
                     this.BannerViewPtr = Externs.GADUCreateAnchoredAdaptiveBannerView(
                             this.bannerClientPtr,
@@ -158,17 +148,6 @@ namespace GoogleMobileAds.iOS
 
             switch (adSize.AdType)
             {
-#pragma warning disable 0618
-                case AdSize.Type.SmartBanner:
-#pragma warning restore 0618
-                    this.BannerViewPtr = Externs.GADUCreateAnchoredAdaptiveBannerViewWithCustomPosition(
-                        this.bannerClientPtr,
-                        adUnitId,
-                        AdSize.FullWidth,
-                        (int)Orientation.Current,
-                        x,
-                        y);
-                    break;
                 case AdSize.Type.AnchoredAdaptive:
                     this.BannerViewPtr = Externs.GADUCreateAnchoredAdaptiveBannerViewWithCustomPosition(
                         this.bannerClientPtr,

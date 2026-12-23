@@ -42,8 +42,6 @@ namespace GoogleMobileAds.Api
         public enum Type
         {
             Standard = 0,
-            [System.Obsolete("Deprecated. Use AnchoredAdaptive.")]
-            SmartBanner = 1,
             AnchoredAdaptive = 2,
             LargeAnchoredAdaptive = 3
         }
@@ -80,12 +78,6 @@ namespace GoogleMobileAds.Api
         /// (728x90 density-independent pixels).
         /// </summary>
         public static readonly AdSize Leaderboard = new AdSize(728, 90);
-
-        /// <summary>
-        /// A dynamically sized banner that is full-width and auto-height.
-        /// </summary>
-        [System.Obsolete("Deprecated. Use AnchoredAdaptive.")]
-        public static readonly AdSize SmartBanner = new AdSize(0, 0, Type.SmartBanner);
 
         /// <summary>
         /// The full width banner size.

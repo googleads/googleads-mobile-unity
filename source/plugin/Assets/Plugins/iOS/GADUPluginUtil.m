@@ -59,10 +59,6 @@ static BOOL _pauseOnBackground = NO;
   return bytes ? @(bytes) : nil;
 }
 
-+ (GADAdSize)safeAdSizeForAdSize:(GADAdSize)adSize {
-  return adSize;
-}
-
 + (UIViewController *)unityGLViewController {
   UIViewController *fallbackViewController = nil;
   for (UIScene *connectedScene in UIApplication.sharedApplication.connectedScenes) {

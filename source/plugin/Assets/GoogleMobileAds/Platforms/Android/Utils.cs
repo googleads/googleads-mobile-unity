@@ -214,12 +214,6 @@ namespace GoogleMobileAds.Android
             AndroidJavaClass adSizeClass = new AndroidJavaClass(UnityAdSizeClassName);
             switch (adSize.AdType)
             {
-                // Note: `GoogleMobileAds.Api.AdSize.Type.SmartBanner' has been deprecated in favor
-                // of `AnchoredAdaptive`.
-#pragma warning disable 0618
-                case AdSize.Type.SmartBanner:
-#pragma warning restore 0618
-                    return adSizeClass.CallStatic<AndroidJavaObject>("getSmartBannerAdSize");
                 case AdSize.Type.AnchoredAdaptive:
 
                     AndroidJavaClass playerClass = new AndroidJavaClass(Utils.UnityActivityClassName);

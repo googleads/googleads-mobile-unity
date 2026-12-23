@@ -125,8 +125,7 @@
                                    adPosition:adPosition];
   if (self) {
     _bannerClientGAM = bannerClient;
-    _bannerViewGAM =
-        [[GAMBannerView alloc] initWithAdSize:[GADUPluginUtil safeAdSizeForAdSize:size]];
+    _bannerViewGAM = [[GAMBannerView alloc] initWithAdSize:size];
     self.bannerView = _bannerViewGAM;
     _bannerViewGAM.adUnitID = adUnitID;
     _bannerViewGAM.delegate = self;
@@ -147,8 +146,7 @@
                              customAdPosition:customAdPosition];
   if (self) {
     _bannerClientGAM = bannerClient;
-    _bannerViewGAM =
-        [[GAMBannerView alloc] initWithAdSize:[GADUPluginUtil safeAdSizeForAdSize:size]];
+    _bannerViewGAM = [[GAMBannerView alloc] initWithAdSize:size];
     self.bannerView = _bannerViewGAM;
     _bannerViewGAM.adUnitID = adUnitID;
     _bannerViewGAM.delegate = self;
