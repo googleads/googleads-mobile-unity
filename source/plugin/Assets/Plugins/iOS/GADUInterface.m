@@ -1700,19 +1700,6 @@ void GADUSetRequestConfigurationTestDeviceIdentifiers(const char **testDeviceIDs
   GADMobileAds.sharedInstance.requestConfiguration.testDeviceIdentifiers = testDeviceIDsArray;
 }
 
-void GADUSetRequestConfigurationTagForUnderAgeOfConsent(int tagForUnderAgeOfConsent) {
-  switch (tagForUnderAgeOfConsent) {
-    case kGADURequestConfigurationTagForUnderAgeOfConsentTrue:
-      GADMobileAds.sharedInstance.requestConfiguration.tagForUnderAgeOfConsent = @YES;
-      break;
-    case kGADURequestConfigurationTagForUnderAgeOfConsentFalse:
-      GADMobileAds.sharedInstance.requestConfiguration.tagForUnderAgeOfConsent = @NO;
-      break;
-    case kGADURequestConfigurationTagForUnderAgeOfConsentUnspecified:
-      break;
-  }
-}
-
 void GADUSetRequestConfigurationAgeRestrictedTreatment(GADURequestConfigurationAgeRestrictedTreatment ageRestrictedTreatment) {
   switch (ageRestrictedTreatment) {
     case kGADURequestConfigurationAgeRestrictedTreatmentChild:
@@ -1723,19 +1710,6 @@ void GADUSetRequestConfigurationAgeRestrictedTreatment(GADURequestConfigurationA
       break;
     case kGADURequestConfigurationAgeRestrictedTreatmentUnspecified:
       GADMobileAds.sharedInstance.requestConfiguration.ageRestrictedTreatment = GADAgeRestrictedTreatmentUnspecified;
-      break;
-  }
-}
-
-void GADUSetRequestConfigurationTagForChildDirectedTreatment(int tagForChildDirectedTreatment) {
-  switch (tagForChildDirectedTreatment) {
-    case kGADURequestConfigurationTagForChildDirectedTreatmentTrue:
-      GADMobileAds.sharedInstance.requestConfiguration.tagForChildDirectedTreatment = @YES;
-      break;
-    case kGADURequestConfigurationTagForChildDirectedTreatmentFalse:
-      GADMobileAds.sharedInstance.requestConfiguration.tagForChildDirectedTreatment = @NO;
-      break;
-    case kGADURequestConfigurationTagForChildDirectedTreatmentUnspecified:
       break;
   }
 }
@@ -1769,16 +1743,6 @@ const char *GADUGetMaxAdContentRating() {
       GADMobileAds.sharedInstance.requestConfiguration.maxAdContentRating.UTF8String);
 }
 
-/// Returns RequestConfiguration tag For Under Age Of Consent
-const int GADUGetRequestConfigurationTagForUnderAgeOfConsent() {
-  NSNumber *tag = GADMobileAds.sharedInstance.requestConfiguration.tagForUnderAgeOfConsent;
-  if (!tag) {
-    return kGADURequestConfigurationTagForUnderAgeOfConsentUnspecified;
-  }
-  return tag.boolValue ? kGADURequestConfigurationTagForUnderAgeOfConsentTrue
-                       : kGADURequestConfigurationTagForUnderAgeOfConsentFalse;
-}
-
 const GADURequestConfigurationAgeRestrictedTreatment GADUGetRequestConfigurationAgeRestrictedTreatment() {
   GADAgeRestrictedTreatment treatment = GADMobileAds.sharedInstance.requestConfiguration.ageRestrictedTreatment;
   switch (treatment) {
@@ -1790,16 +1754,6 @@ const GADURequestConfigurationAgeRestrictedTreatment GADUGetRequestConfiguration
     default:
       return kGADURequestConfigurationAgeRestrictedTreatmentUnspecified;
   }
-}
-
-/// Returns RequestConfiguration tag For Child Directed Treatment
-const int GADUGetRequestConfigurationTagForChildDirectedTreatment() {
-  NSNumber *tag = GADMobileAds.sharedInstance.requestConfiguration.tagForChildDirectedTreatment;
-  if (!tag) {
-    return kGADURequestConfigurationTagForChildDirectedTreatmentUnspecified;
-  }
-  return tag.boolValue ? kGADURequestConfigurationTagForChildDirectedTreatmentTrue
-                       : kGADURequestConfigurationTagForChildDirectedTreatmentFalse;
 }
 
 /// Returns List RequestConfiguration Test Device Ids

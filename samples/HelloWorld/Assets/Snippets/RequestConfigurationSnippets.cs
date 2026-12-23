@@ -67,28 +67,6 @@ namespace GoogleMobileAds.Snippets
             // [END set_unspecified_age_treatment]
         }
 
-        private void SetChildDirectedTreatment()
-        {
-            // [START set_child_directed_treatment]
-            RequestConfiguration requestConfiguration = new RequestConfiguration
-            {
-                TagForChildDirectedTreatment = TagForChildDirectedTreatment.True
-            };
-            MobileAds.SetRequestConfiguration(requestConfiguration);
-            // [END set_child_directed_treatment]
-        }
-
-        private void SetUnderAgeOfConsent()
-        {
-            // [START set_under_age_of_consent]
-            RequestConfiguration requestConfiguration = new RequestConfiguration
-            {
-                TagForUnderAgeOfConsent = TagForUnderAgeOfConsent.True
-            };
-            MobileAds.SetRequestConfiguration(requestConfiguration);
-            // [END set_under_age_of_consent]
-        }
-
         private void SetAdContentFiltering()
         {
             // [START set_ad_content_filtering]

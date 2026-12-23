@@ -174,16 +174,8 @@ namespace GoogleMobileAds.iOS
           string maxAdContentRating);
 
       [DllImport("__Internal")]
-      internal static extern void GADUSetRequestConfigurationTagForUnderAgeOfConsent(
-          int tagForUnderAgeOfConsent);
-
-      [DllImport("__Internal")]
       internal static extern void GADUSetRequestConfigurationAgeRestrictedTreatment(
           int ageRestrictedTreatment);
-
-      [DllImport("__Internal")]
-      internal static extern void GADUSetRequestConfigurationTagForChildDirectedTreatment(
-          int tagForChildDirectedTreatment);
 
       [DllImport("__Internal")]
       internal static extern void GADUSetRequestConfigurationPublisherFirstPartyIDEnabled(
@@ -203,13 +195,7 @@ namespace GoogleMobileAds.iOS
       internal static extern string GADUGetMaxAdContentRating();
 
       [DllImport("__Internal")]
-      internal static extern int GADUGetRequestConfigurationTagForUnderAgeOfConsent();
-
-      [DllImport("__Internal")]
       internal static extern int GADUGetRequestConfigurationAgeRestrictedTreatment();
-
-      [DllImport("__Internal")]
-      internal static extern int GADUGetRequestConfigurationTagForChildDirectedTreatment();
 
       [DllImport("__Internal")]
       internal static extern int GADUGetRequestConfigurationPublisherPrivacyPersonalizationState();

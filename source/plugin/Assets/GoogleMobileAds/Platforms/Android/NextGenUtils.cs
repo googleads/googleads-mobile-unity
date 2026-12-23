@@ -30,10 +30,6 @@ namespace GoogleMobileAds.Android {
         "com.google.android.libraries.ads.mobile.sdk.common.RequestConfiguration$PublisherPrivacyPersonalizationState";
     public const string RequestConfigurationBuilderClassName =
         "com.google.android.libraries.ads.mobile.sdk.common.RequestConfiguration$Builder";
-    public const string TagForChildDirectedTreatmentClassName =
-        "com.google.android.libraries.ads.mobile.sdk.common.RequestConfiguration$TagForChildDirectedTreatment";
-    public const string TagForUnderAgeOfConsentClassName =
-        "com.google.android.libraries.ads.mobile.sdk.common.RequestConfiguration$TagForUnderAgeOfConsent";
     public const string AgeRestrictedTreatmentClassName =
         "com.google.android.libraries.ads.mobile.sdk.common.AgeRestrictedTreatment";
 #endregion

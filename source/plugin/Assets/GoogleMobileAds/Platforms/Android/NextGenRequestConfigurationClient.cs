@@ -59,64 +59,6 @@ namespace GoogleMobileAds.Android {
             "setTestDeviceIds", testDeviceIdsJavaObject);
       }
 
-#pragma warning disable 618
-      if (requestConfiguration.TagForUnderAgeOfConsent.HasValue) {
-        AndroidJavaObject tagForUnderAgeOfConsentCode = null;
-        switch (requestConfiguration.TagForUnderAgeOfConsent.GetValueOrDefault()) {
-          case Api.TagForUnderAgeOfConsent.False:
-            tagForUnderAgeOfConsentCode =
-                new AndroidJavaClass(
-                    NextGenUtils.TagForUnderAgeOfConsentClassName)
-                    .GetStatic<AndroidJavaObject>("TAG_FOR_UNDER_AGE_OF_CONSENT_FALSE");
-            break;
-          case Api.TagForUnderAgeOfConsent.True:
-            tagForUnderAgeOfConsentCode =
-                new AndroidJavaClass(
-                    NextGenUtils.TagForUnderAgeOfConsentClassName)
-                    .GetStatic<AndroidJavaObject>("TAG_FOR_UNDER_AGE_OF_CONSENT_TRUE");
-            break;
-          case Api.TagForUnderAgeOfConsent.Unspecified:
-            tagForUnderAgeOfConsentCode =
-                new AndroidJavaClass(
-                    NextGenUtils.TagForUnderAgeOfConsentClassName)
-                    .GetStatic<AndroidJavaObject>("TAG_FOR_UNDER_AGE_OF_CONSENT_UNSPECIFIED");
-            break;
-        }
-
-        if (tagForUnderAgeOfConsentCode != null) {
-          requestConfigurationBuilder.Call<AndroidJavaObject>("setTagForUnderAgeOfConsent",
-                                                              tagForUnderAgeOfConsentCode);
-        }
-      }
-      if (requestConfiguration.TagForChildDirectedTreatment.HasValue) {
-        AndroidJavaObject tagForChildDirectedTreatmentCode = null;
-        switch (requestConfiguration.TagForChildDirectedTreatment.GetValueOrDefault()) {
-          case Api.TagForChildDirectedTreatment.False:
-            tagForChildDirectedTreatmentCode =
-                new AndroidJavaClass(
-                    NextGenUtils.TagForChildDirectedTreatmentClassName)
-                    .GetStatic<AndroidJavaObject>("TAG_FOR_CHILD_DIRECTED_TREATMENT_FALSE");
-            break;
-          case Api.TagForChildDirectedTreatment.True:
-            tagForChildDirectedTreatmentCode =
-                new AndroidJavaClass(
-                    NextGenUtils.TagForChildDirectedTreatmentClassName)
-                    .GetStatic<AndroidJavaObject>("TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE");
-            break;
-          case Api.TagForChildDirectedTreatment.Unspecified:
-            tagForChildDirectedTreatmentCode =
-                new AndroidJavaClass(
-                    NextGenUtils.TagForChildDirectedTreatmentClassName)
-                    .GetStatic<AndroidJavaObject>("TAG_FOR_CHILD_DIRECTED_TREATMENT_UNSPECIFIED");
-            break;
-        }
-
-        if (tagForChildDirectedTreatmentCode != null) {
-          requestConfigurationBuilder.Call<AndroidJavaObject>("setTagForChildDirectedTreatment",
-                                                              tagForChildDirectedTreatmentCode);
-        }
-      }
-#pragma warning restore 618
       if (requestConfiguration.AgeRestrictedTreatment.HasValue) {
         AndroidJavaObject ageRestrictedTreatmentCode = null;
         switch (requestConfiguration.AgeRestrictedTreatment.GetValueOrDefault()) {
@@ -172,16 +114,6 @@ namespace GoogleMobileAds.Android {
 
     public static RequestConfiguration GetRequestConfiguration(
         AndroidJavaObject androidRequestConfiguration) {
-#pragma warning disable 618
-      TagForChildDirectedTreatment tagForChildDirectedTreatment =
-          (TagForChildDirectedTreatment)androidRequestConfiguration.Call<int>(
-              "getTagForChildDirectedTreatment");
-
-      TagForUnderAgeOfConsent tagForUnderAgeOfConsent =
-          (TagForUnderAgeOfConsent)androidRequestConfiguration.Call<int>(
-              "getTagForUnderAgeOfConsent");
-#pragma warning restore 618
-
       AndroidJavaObject ageRestrictedTreatmentEnum =
           androidRequestConfiguration.Call<AndroidJavaObject>("getAgeRestrictedTreatment");
       AgeRestrictedTreatment ageRestrictedTreatment = AgeRestrictedTreatment.Unspecified;
@@ -204,10 +136,6 @@ namespace GoogleMobileAds.Android {
 
       RequestConfiguration requestConfiguration = new RequestConfiguration() {
         MaxAdContentRating = maxAdContentRating,
-#pragma warning disable 618
-        TagForChildDirectedTreatment = tagForChildDirectedTreatment,
-        TagForUnderAgeOfConsent = tagForUnderAgeOfConsent,
-#pragma warning restore 618
         AgeRestrictedTreatment = ageRestrictedTreatment,
         TestDeviceIds = testDeviceIds,
         PublisherPrivacyPersonalizationState = publisherPrivacyPersonalizationState

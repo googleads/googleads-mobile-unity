@@ -39,68 +39,6 @@ namespace GoogleMobileAds.Android
                     requestConfigurationBuilder.Call<AndroidJavaObject>("setTestDeviceIds",
                     testDeviceIdsJavaObject);
             }
-#pragma warning disable 618
-            if (requestConfiguration.TagForUnderAgeOfConsent.HasValue)
-            {
-                int? tagForUnderAgeOfConsentCode = null;
-                switch (requestConfiguration.TagForUnderAgeOfConsent.GetValueOrDefault())
-                {
-                    case Api.TagForUnderAgeOfConsent.False:
-                        tagForUnderAgeOfConsentCode = new AndroidJavaClass(Utils.RequestConfigurationClassName)
-                                .GetStatic<int>("TAG_FOR_UNDER_AGE_OF_CONSENT_FALSE");
-                        break;
-                    case Api.TagForUnderAgeOfConsent.True:
-                        tagForUnderAgeOfConsentCode = new AndroidJavaClass(Utils.RequestConfigurationClassName)
-                                .GetStatic<int>("TAG_FOR_UNDER_AGE_OF_CONSENT_TRUE");
-                        break;
-                    case Api.TagForUnderAgeOfConsent.Unspecified:
-                        tagForUnderAgeOfConsentCode = new AndroidJavaClass(Utils.RequestConfigurationClassName)
-                                .GetStatic<int>("TAG_FOR_UNDER_AGE_OF_CONSENT_UNSPECIFIED");
-                        break;
-                }
-                // Unity 2019.2 has a bug where calling AndroidJavaClass.GetStatic
-                // returns null, hence we assign the value directly (they are the same).
-#if UNITY_2019_2
-                tagForUnderAgeOfConsentCode = (int)requestConfiguration.TagForUnderAgeOfConsent.GetValueOrDefault();
-#endif
-
-                if (tagForUnderAgeOfConsentCode.HasValue)
-                {
-                    requestConfigurationBuilder.Call<AndroidJavaObject>("setTagForUnderAgeOfConsent",
-                         tagForUnderAgeOfConsentCode);
-                }
-            }
-            if (requestConfiguration.TagForChildDirectedTreatment.HasValue)
-            {
-                int? tagForChildDirectedTreatmentCode = null;
-                switch (requestConfiguration.TagForChildDirectedTreatment.GetValueOrDefault())
-                {
-                    case Api.TagForChildDirectedTreatment.False:
-                        tagForChildDirectedTreatmentCode = new AndroidJavaClass(Utils.RequestConfigurationClassName)
-                                .GetStatic<int>("TAG_FOR_CHILD_DIRECTED_TREATMENT_FALSE");
-                        break;
-                    case Api.TagForChildDirectedTreatment.True:
-                        tagForChildDirectedTreatmentCode = new AndroidJavaClass(Utils.RequestConfigurationClassName)
-                                .GetStatic<int>("TAG_FOR_UNDER_AGE_OF_CONSENT_TRUE");
-                        break;
-                    case Api.TagForChildDirectedTreatment.Unspecified:
-                        tagForChildDirectedTreatmentCode = new AndroidJavaClass(Utils.RequestConfigurationClassName)
-                                .GetStatic<int>("TAG_FOR_UNDER_AGE_OF_CONSENT_UNSPECIFIED");
-                        break;
-                }
-                // Unity 2019.2 has a bug where calling AndroidJavaClass.GetStatic
-                // returns null, hence we assign the value directly (they are the same).
-#if UNITY_2019_2
-                tagForChildDirectedTreatmentCode = (int)requestConfiguration.TagForChildDirectedTreatment.GetValueOrDefault();
-#endif
-
-                if (tagForChildDirectedTreatmentCode.HasValue)
-                {
-                    requestConfigurationBuilder.Call<AndroidJavaObject>("setTagForChildDirectedTreatment",
-                         tagForChildDirectedTreatmentCode);
-                }
-            }
-#pragma warning restore 618
             if (requestConfiguration.AgeRestrictedTreatment.HasValue)
             {
                 AndroidJavaObject ageRestrictedTreatmentCode = null;
@@ -158,13 +96,6 @@ namespace GoogleMobileAds.Android
 
         public static RequestConfiguration GetRequestConfiguration(AndroidJavaObject androidRequestConfiguration)
         {
-
-#pragma warning disable 618
-            TagForChildDirectedTreatment tagForChildDirectedTreatment = (TagForChildDirectedTreatment)androidRequestConfiguration.Call<int>("getTagForChildDirectedTreatment");
-
-            TagForUnderAgeOfConsent tagForUnderAgeOfConsent = (TagForUnderAgeOfConsent)androidRequestConfiguration.Call<int>("getTagForUnderAgeOfConsent");
-#pragma warning restore 618
-
             AndroidJavaObject ageRestrictedTreatmentEnum = androidRequestConfiguration.Call<AndroidJavaObject>("getAgeRestrictedTreatment");
             AgeRestrictedTreatment ageRestrictedTreatment = AgeRestrictedTreatment.Unspecified;
             if (ageRestrictedTreatmentEnum != null)
@@ -186,10 +117,6 @@ namespace GoogleMobileAds.Android
             RequestConfiguration requestConfiguration = new RequestConfiguration()
             {
                 MaxAdContentRating = maxAdContentRating,
-#pragma warning disable 618
-                TagForChildDirectedTreatment = tagForChildDirectedTreatment,
-                TagForUnderAgeOfConsent = tagForUnderAgeOfConsent,
-#pragma warning restore 618
                 AgeRestrictedTreatment = ageRestrictedTreatment,
                 TestDeviceIds = testDeviceIds,
                 PublisherPrivacyPersonalizationState = publisherPrivacyPersonalizationState
