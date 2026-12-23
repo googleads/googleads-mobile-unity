@@ -60,14 +60,7 @@ static BOOL _pauseOnBackground = NO;
 }
 
 + (GADAdSize)safeAdSizeForAdSize:(GADAdSize)adSize {
-  if (GADUIsOperatingSystemAtLeastVersion(11) &&
-      GADAdSizeEqualToSize(kGADAdSizeSmartBannerLandscape, adSize)) {
-    CGSize usualSize = CGSizeFromGADAdSize(kGADAdSizeSmartBannerLandscape);
-    CGSize bannerSize = CGSizeMake(GADUSafeWidthLandscape(), usualSize.height);
-    return GADAdSizeFromCGSize(bannerSize);
-  } else {
-    return adSize;
-  }
+  return adSize;
 }
 
 + (UIViewController *)unityGLViewController {

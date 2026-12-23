@@ -346,34 +346,6 @@ GADUTypeBannerRef GADUCreateBannerViewWithCustomPosition(GADUTypeBannerClientRef
   return (__bridge GADUTypeBannerRef)banner;
 }
 
-/// Creates a full-width GADBannerView in the current orientation. Returns a reference to the
-/// GADUBannerView.
-GADUTypeBannerRef GADUCreateSmartBannerView(GADUTypeBannerClientRef *bannerClient,
-                                            const char *adUnitID, GADAdPosition adPosition) {
-  GADUBanner *banner = [[GADUBanner alloc]
-      initWithSmartBannerSizeAndBannerClientReference:bannerClient
-                                             adUnitID:GADUStringFromUTF8String(adUnitID)
-                                           adPosition:adPosition];
-  GADUObjectCache *cache = GADUObjectCache.sharedInstance;
-  cache[banner.gadu_referenceKey] = banner;
-  return (__bridge GADUTypeBannerRef)banner;
-}
-
-/// Creates a full-width GADBannerView in the current orientation with a custom position. Returns a
-/// reference to the GADUBannerView.
-GADUTypeBannerRef GADUCreateSmartBannerViewWithCustomPosition(GADUTypeBannerClientRef *bannerClient,
-                                                              const char *adUnitID, NSInteger x,
-                                                              NSInteger y) {
-  CGPoint adPosition = CGPointMake(x, y);
-  GADUBanner *banner = [[GADUBanner alloc]
-      initWithSmartBannerSizeAndBannerClientReference:bannerClient
-                                             adUnitID:GADUStringFromUTF8String(adUnitID)
-                                     customAdPosition:adPosition];
-  GADUObjectCache *cache = GADUObjectCache.sharedInstance;
-  cache[banner.gadu_referenceKey] = banner;
-  return (__bridge GADUTypeBannerRef)banner;
-}
-
 /// Creates a an adaptive sized GADBannerView with the specified width, orientation, and position.
 /// Returns a reference to the GADUBannerView.
 GADUTypeBannerRef GADUCreateAnchoredAdaptiveBannerView(GADUTypeBannerClientRef *bannerClient,

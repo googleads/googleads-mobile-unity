@@ -19,12 +19,6 @@
                                                height:(CGFloat)height
                                            adPosition:(GADAdPosition)adPosition;
 
-/// Initializes a full-width GADUBanner, positioned at either the top or bottom of the screen.
-- (nonnull instancetype)initWithSmartBannerSizeAndBannerClientReference:
-                            (_Nonnull GADUTypeBannerClientRef *_Nonnull)bannerClient
-                                                               adUnitID:(nonnull NSString *)adUnitID
-                                                             adPosition:(GADAdPosition)adPosition;
-
 /// Initializes a GADUBanner with specified width and height at the specified point.
 - (nonnull instancetype)initWithBannerClientReference:
                             (_Nonnull GADUTypeBannerClientRef *_Nonnull)bannerClient
@@ -32,12 +26,6 @@
                                                 width:(CGFloat)width
                                                height:(CGFloat)height
                                      customAdPosition:(CGPoint)customAdPosition;
-
-/// Initializes a full-width GADUBanner with specified width and height at the specified point.
-- (nonnull instancetype)initWithSmartBannerSizeAndBannerClientReference:
-                            (_Nonnull GADUTypeBannerClientRef *_Nonnull)bannerClient
-                                                               adUnitID:(nonnull NSString *)adUnitID
-                                                       customAdPosition:(CGPoint)customAdPosition;
 
 /// Initializes an adaptive GADUBanner, positioned at either the top or bottom of the screen.
 - (nonnull instancetype)

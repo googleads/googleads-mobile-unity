@@ -536,15 +536,6 @@ namespace GoogleMobileAds.iOS
                                                                            int x, int y);
 
       [DllImport("__Internal")]
-      internal static extern IntPtr GADUCreateSmartBannerView(IntPtr bannerClient, string adUnitId,
-                                                              int positionAtTop);
-
-      [DllImport("__Internal")]
-      internal static extern IntPtr GADUCreateSmartBannerViewWithCustomPosition(IntPtr bannerClient,
-                                                                                string adUnitId,
-                                                                                int x, int y);
-
-      [DllImport("__Internal")]
       internal static extern IntPtr GADUCreateAnchoredAdaptiveBannerView(IntPtr bannerClient,
                                                                          string adUnitId, int width,
                                                                          int orientation,

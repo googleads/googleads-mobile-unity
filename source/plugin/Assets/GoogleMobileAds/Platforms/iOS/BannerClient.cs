@@ -108,8 +108,12 @@ namespace GoogleMobileAds.iOS
 #pragma warning disable 0618
                 case AdSize.Type.SmartBanner:
 #pragma warning restore 0618
-                    this.BannerViewPtr = Externs.GADUCreateSmartBannerView(
-                            this.bannerClientPtr, adUnitId, (int)position);
+                    this.BannerViewPtr = Externs.GADUCreateAnchoredAdaptiveBannerView(
+                            this.bannerClientPtr,
+                            adUnitId,
+                            AdSize.FullWidth,
+                            (int)Orientation.Current,
+                            (int)position);
                     break;
                 case AdSize.Type.AnchoredAdaptive:
                     this.BannerViewPtr = Externs.GADUCreateAnchoredAdaptiveBannerView(
@@ -157,11 +161,13 @@ namespace GoogleMobileAds.iOS
 #pragma warning disable 0618
                 case AdSize.Type.SmartBanner:
 #pragma warning restore 0618
-                    this.BannerViewPtr = Externs.GADUCreateSmartBannerViewWithCustomPosition(
-                    this.bannerClientPtr,
-                    adUnitId,
-                    x,
-                    y);
+                    this.BannerViewPtr = Externs.GADUCreateAnchoredAdaptiveBannerViewWithCustomPosition(
+                        this.bannerClientPtr,
+                        adUnitId,
+                        AdSize.FullWidth,
+                        (int)Orientation.Current,
+                        x,
+                        y);
                     break;
                 case AdSize.Type.AnchoredAdaptive:
                     this.BannerViewPtr = Externs.GADUCreateAnchoredAdaptiveBannerViewWithCustomPosition(
