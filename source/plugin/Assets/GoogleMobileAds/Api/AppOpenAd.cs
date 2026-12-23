@@ -120,19 +120,8 @@ namespace GoogleMobileAds.Api
                 return null;
             }
             var client = MobileAds.GetClientFactory().BuildAppOpenAdClient();
-            if (!client.IsAdAvailable(adUnitId))
-            {
-                return null;
-            }
             client.CreateAppOpenAd();
-            var polledClient = client.PollAd(adUnitId);
-            if (polledClient == null)
-            {
-                client.DestroyAppOpenAd();
-                (client as IDisposable)?.Dispose();
-                return null;
-            }
-            return new AppOpenAd(polledClient);
+            return new AppOpenAd(client.PollAd(adUnitId));
         }
 
 #endif  // GMA_PREVIEW_FEATURES

@@ -48,6 +48,22 @@
   self.interstitialAd = interstitialAd;
   self.interstitialAd.fullScreenContentDelegate = self;
 }
+#if GMA_PREVIEW_FEATURES
+
++ (BOOL)isPreloadedAdAvailable:(NSString *)adUnitID {
+  return [GADInterstitialAd isPreloadedAdAvailable:adUnitID];
+}
+
+- (void)preloadedAdWithAdUnitID:(nonnull NSString *)adUnitID {
+  GADInterstitialAd *interstitialAd = [GADInterstitialAd preloadedAdWithAdUnitID:adUnitID];
+  if (!interstitialAd) {
+    NSLog(@"Preloaded ad failed to load for ad unit ID: %@", adUnitID);
+    return;
+  }
+  [self setInterstitialAdAndConfigure:interstitialAd];
+}
+
+#endif  // GMA_PREVIEW_FEATURES
 
 - (void)loadWithAdUnitID:(nonnull NSString *)adUnitID request:(nonnull GADRequest *)request {
   __weak GADUInterstitial *weakSelf = self;

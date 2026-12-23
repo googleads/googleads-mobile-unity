@@ -16,7 +16,6 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using System.Threading;
 using UnityEngine;
 
 using GoogleMobileAds.Api;
@@ -142,13 +141,15 @@ namespace GoogleMobileAds.iOS
         // Verify if an interstitial ad is preloaded and available to show.
         public bool IsAdAvailable(string adUnitId)
         {
-            return false;
+            return Externs.GADUInterstitialIsPreloadedAdAvailable(adUnitId);
         }
 
         // Returns the next pre-loaded interstitial ad and null if no ad is available.
         public IInterstitialClient PollAd(string adUnitId)
         {
-            return null;
+            this._adUnitId = adUnitId;
+            Externs.GADUInterstitialPreloadedAdWithAdUnitID(this.InterstitialPtr, adUnitId);
+            return this;
         }
 
         public void LoadAd(string adUnitID, AdRequest request) {
@@ -184,12 +185,11 @@ namespace GoogleMobileAds.iOS
         public void Dispose()
         {
             this.DestroyInterstitial();
-            IntPtr clientPtr = Interlocked.Exchange(ref this.interstitialClientPtr, IntPtr.Zero);
-            if (clientPtr != IntPtr.Zero)
+            if (this.interstitialClientPtr == IntPtr.Zero)
             {
-                ((GCHandle)clientPtr).Free();
+                return;
             }
-            GC.SuppressFinalize(this);
+            ((GCHandle)this.interstitialClientPtr).Free();
         }
 
         ~InterstitialClient()

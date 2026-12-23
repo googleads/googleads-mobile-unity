@@ -15,7 +15,6 @@
 
 using System;
 using System.Runtime.InteropServices;
-using System.Threading;
 
 using UnityEngine;
 
@@ -153,13 +152,15 @@ namespace GoogleMobileAds.iOS
         // Verify if an ad is preloaded and available to show.
         public bool IsAdAvailable(string adUnitId)
         {
-            return false;
+            return Externs.GADUAppOpenIsPreloadedAdAvailable(adUnitId);
         }
 
         // Returns the next pre-loaded app open ad and null if no ad is available.
         public IAppOpenAdClient PollAd(string adUnitId)
         {
-            return null;
+            this._adUnitId = adUnitId;
+            Externs.GADUAppOpenPreloadedAdWithAdUnitID(this.AppOpenAdPtr, adUnitId);
+            return this;
         }
 
 #endif
@@ -199,12 +200,11 @@ namespace GoogleMobileAds.iOS
         public void Dispose()
         {
             this.DestroyAppOpenAd();
-            IntPtr clientPtr = Interlocked.Exchange(ref this.appOpenAdClientPtr, IntPtr.Zero);
-            if (clientPtr != IntPtr.Zero)
+            if (this.appOpenAdClientPtr == IntPtr.Zero)
             {
-                ((GCHandle)clientPtr).Free();
+                return;
             }
-            GC.SuppressFinalize(this);
+            ((GCHandle)this.appOpenAdClientPtr).Free();
         }
 
         ~AppOpenAdClient()

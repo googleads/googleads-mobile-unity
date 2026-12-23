@@ -119,19 +119,8 @@ namespace GoogleMobileAds.Api
                 return null;
             }
             var client = MobileAds.GetClientFactory().BuildRewardedAdClient();
-            if (!client.IsAdAvailable(adUnitId))
-            {
-                return null;
-            }
             client.CreateRewardedAd();
-            var polledClient = client.PollAd(adUnitId);
-            if (polledClient == null)
-            {
-                client.DestroyRewardedAd();
-                (client as IDisposable)?.Dispose();
-                return null;
-            }
-            return new RewardedAd(polledClient);
+            return new RewardedAd(client.PollAd(adUnitId));
         }
 
 #endif  // GMA_PREVIEW_FEATURES
