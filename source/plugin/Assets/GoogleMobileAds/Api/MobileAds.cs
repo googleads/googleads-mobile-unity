@@ -82,13 +82,6 @@ namespace GoogleMobileAds.Api
         }
 
         /// <summary>
-        /// Determines whether ad events raised by the Google Mobile Ads Unity plugin should be
-        /// invoked on the Unity main thread. The default value is false.
-        /// </summary>
-        [Obsolete("Use MobileAdsEventExecutor.ExecuteInUpdate() instead.")]
-        public static bool RaiseAdEventsOnUnityMainThread { get; set; }
-
-        /// <summary>
         /// Initializes the Google Mobile Ads SDK.
         /// </summary>
         /// <remarks>
@@ -326,28 +319,17 @@ namespace GoogleMobileAds.Api
         }
 
         /// <summary>
-        /// Raises the action on the Unity main thread if RaiseAdEventsOnUnityMainThread is true.
-        /// Raises the action on the current thread if RaiseAdEventsOnUnityMainThread is false.
+        /// Raises the action on the current thread.
         /// </summary>
         /// <param name="action">
-        /// The action to raise on the Unity main thread.
+        /// The action to raise.
         /// </param>
         internal static void RaiseAction(Action action)
         {
-            if (action == null)
-            {
-                return;
-            }
-            // If we are already on the main thread or RaiseAdEventsOnUnityMainThread is false,
-            // execute the action immediately.
-#pragma warning disable 0618
-            if (!RaiseAdEventsOnUnityMainThread || MobileAdsEventExecutor.IsOnMainThread())
+            if (action != null)
             {
                 action();
-                return;
             }
-#pragma warning restore 0618
-            MobileAdsEventExecutor.ExecuteInUpdate(action);
         }
 
         private static IMobileAdsClient GetMobileAdsClient()
