@@ -80,13 +80,10 @@ namespace GoogleMobileAds.Api.AdManager
 
             ((IAdManagerBannerClient)_client).OnAppEvent += (appEvent) =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAppEventReceived != null)
                 {
-                    if (OnAppEventReceived != null)
-                    {
-                        OnAppEventReceived(appEvent);
-                    }
-                });
+                    OnAppEventReceived(appEvent);
+                }
             };
         }
     }

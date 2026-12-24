@@ -226,80 +226,59 @@ namespace GoogleMobileAds.Api
 
             _client.OnAdLoaded += () =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnBannerAdLoaded != null)
                 {
-                    if (OnBannerAdLoaded != null)
-                    {
-                        OnBannerAdLoaded();
-                    }
-                });
+                    OnBannerAdLoaded();
+                }
             };
 
             _client.OnAdFailedToLoad += (args) =>
             {
                 LoadAdError loadAdError = new LoadAdError(args.LoadAdErrorClient);
-                MobileAds.RaiseAction(() =>
+                if (OnBannerAdLoadFailed != null)
                 {
-                    if (OnBannerAdLoadFailed != null)
-                    {
-                        OnBannerAdLoadFailed(loadAdError);
-                    }
-                });
+                    OnBannerAdLoadFailed(loadAdError);
+                }
             };
 
             _client.OnAdOpening += () =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAdFullScreenContentOpened != null)
                 {
-                    if (OnAdFullScreenContentOpened != null)
-                    {
-                        OnAdFullScreenContentOpened();
-                    }
-                });
+                    OnAdFullScreenContentOpened();
+                }
             };
 
             _client.OnAdClosed += () =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAdFullScreenContentClosed != null)
                 {
-                    if (OnAdFullScreenContentClosed != null)
-                    {
-                        OnAdFullScreenContentClosed();
-                    }
-                });
+                    OnAdFullScreenContentClosed();
+                }
             };
 
             _client.OnPaidEvent += (adValue) =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAdPaid != null)
                 {
-                    if (OnAdPaid != null)
-                    {
-                        OnAdPaid(adValue);
-                    }
-                });
+                    OnAdPaid(adValue);
+                }
             };
 
             _client.OnAdClicked += () =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAdClicked != null)
                 {
-                    if (OnAdClicked != null)
-                    {
-                        OnAdClicked();
-                    }
-                });
+                    OnAdClicked();
+                }
             };
 
             _client.OnAdImpressionRecorded += () =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAdImpressionRecorded != null)
                 {
-                    if (OnAdImpressionRecorded != null)
-                    {
-                        OnAdImpressionRecorded();
-                    }
-                });
+                    OnAdImpressionRecorded();
+                }
             };
         }
     }

@@ -96,13 +96,10 @@ namespace GoogleMobileAds.Api
         {
             Instance.client.Initialize((initStatusClient) =>
             {
-                RaiseAction(() =>
+                if (initCompleteAction != null)
                 {
-                    if (initCompleteAction != null)
-                    {
-                        initCompleteAction.Invoke(new InitializationStatus(initStatusClient));
-                    }
-                });
+                    initCompleteAction.Invoke(new InitializationStatus(initStatusClient));
+                }
             });
         }
 
@@ -245,23 +242,17 @@ namespace GoogleMobileAds.Api
         {
             Action<PreloadConfiguration> onAdAvailableAction = (preloadConfiguration) =>
                     {
-                        MobileAds.RaiseAction(() =>
-                                {
-                                    if (onAdAvailable != null)
-                                    {
-                                        onAdAvailable(preloadConfiguration);
-                                    }
-                                });
+                        if (onAdAvailable != null)
+                        {
+                            onAdAvailable(preloadConfiguration);
+                        }
                     };
             Action<PreloadConfiguration> onAdsExhaustedAction = (preloadConfiguration) =>
                     {
-                        MobileAds.RaiseAction(() =>
-                                {
-                                    if (onAdsExhausted != null)
-                                    {
-                                        onAdsExhausted(preloadConfiguration);
-                                    }
-                                });
+                        if (onAdsExhausted != null)
+                        {
+                            onAdsExhausted(preloadConfiguration);
+                        }
                     };
             Instance.client.Preload(configurations, onAdAvailableAction, onAdsExhaustedAction);
         }
@@ -276,18 +267,15 @@ namespace GoogleMobileAds.Api
         {
             Instance.client.OpenAdInspector(args =>
             {
-                RaiseAction(() =>
+                if (adInspectorClosedAction != null)
                 {
-                    if(adInspectorClosedAction != null)
+                    AdInspectorError error = null;
+                    if (args != null && args.AdErrorClient != null)
                     {
-                        AdInspectorError error = null;
-                        if (args != null && args.AdErrorClient != null)
-                        {
-                            error = new AdInspectorError(args.AdErrorClient);
-                        }
-                        adInspectorClosedAction(error);
+                        error = new AdInspectorError(args.AdErrorClient);
                     }
-                });
+                    adInspectorClosedAction(error);
+                }
             });
         }
 
@@ -316,20 +304,6 @@ namespace GoogleMobileAds.Api
         internal static void SetClientFactory(IClientFactory clientFactory)
         {
             MobileAds.clientFactory = clientFactory;
-        }
-
-        /// <summary>
-        /// Raises the action on the current thread.
-        /// </summary>
-        /// <param name="action">
-        /// The action to raise.
-        /// </param>
-        internal static void RaiseAction(Action action)
-        {
-            if (action != null)
-            {
-                action();
-            }
         }
 
         private static IMobileAdsClient GetMobileAdsClient()

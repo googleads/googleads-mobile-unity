@@ -60,45 +60,36 @@ namespace GoogleMobileAds.Api
             Action<string, IResponseInfoClient> onAdPreloadedAction =
                     (preloadIdOnAdPreloaded, responseInfo) =>
             {
-                MobileAds.RaiseAction(() =>
+                if (onAdPreloaded != null)
                 {
-                    if (onAdPreloaded != null)
-                    {
-                        onAdPreloaded(preloadIdOnAdPreloaded, new ResponseInfo(responseInfo));
-                    }
-                });
+                    onAdPreloaded(preloadIdOnAdPreloaded, new ResponseInfo(responseInfo));
+                }
             };
 
             Action<string, IAdErrorClient> onAdFailedToPreloadAction =
                     (preloadIdOnAdFailedToPreload, error) =>
             {
-                MobileAds.RaiseAction(() =>
+                if (onAdFailedToPreload != null)
                 {
-                    if (onAdFailedToPreload != null)
+                    ILoadAdErrorClient loadAdErrorClient = error as ILoadAdErrorClient;
+                    if (loadAdErrorClient != null)
                     {
-                        ILoadAdErrorClient loadAdErrorClient = error as ILoadAdErrorClient;
-                        if (loadAdErrorClient != null)
-                        {
-                            onAdFailedToPreload(preloadIdOnAdFailedToPreload,
-                                                new LoadAdError(loadAdErrorClient));
-                        }
-                        else
-                        {
-                            onAdFailedToPreload(preloadIdOnAdFailedToPreload, new AdError(error));
-                        }
+                        onAdFailedToPreload(preloadIdOnAdFailedToPreload,
+                                            new LoadAdError(loadAdErrorClient));
                     }
-                });
+                    else
+                    {
+                        onAdFailedToPreload(preloadIdOnAdFailedToPreload, new AdError(error));
+                    }
+                }
             };
 
             Action<string> onAdsExhaustedAction = (preloadIdOnAdsExhausted) =>
             {
-                MobileAds.RaiseAction(() =>
+                if (onAdsExhausted != null)
                 {
-                    if (onAdsExhausted != null)
-                    {
-                        onAdsExhausted(preloadIdOnAdsExhausted);
-                    }
-                });
+                    onAdsExhausted(preloadIdOnAdsExhausted);
+                }
             };
 
             return _client.Preload(preloadId, preloadConfiguration, onAdPreloadedAction,
