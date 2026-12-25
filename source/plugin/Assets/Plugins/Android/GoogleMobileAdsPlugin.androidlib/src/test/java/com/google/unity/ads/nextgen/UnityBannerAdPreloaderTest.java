@@ -49,14 +49,20 @@ public final class UnityBannerAdPreloaderTest {
   @Mock private BannerAd mockBannerAd;
   @Mock private UnityBannerAdCallback mockBannerAdCallback;
   @Mock private BannerAdPreloaderWrapper mockWrapper;
+  @Mock private AdViewWrapper mockAdViewWrapper;
   @Captor private ArgumentCaptor<PreloadCallback> preloadCallbackCaptor;
 
   @Before
   public void setUp() {
     activity = Robolectric.buildActivity(Activity.class).create().get();
+    when(mockAdViewWrapper.getView()).thenReturn(new View(activity));
     unityBannerAdPreloader =
         new UnityBannerAdPreloader(
-            activity, mockPreloadCallback, mockWrapper, newDirectExecutorService());
+            activity,
+            mockPreloadCallback,
+            mockWrapper,
+            newDirectExecutorService(),
+            ignoredActivity -> mockAdViewWrapper);
     preloadConfiguration = new PreloadConfiguration(mockAdRequest, 1);
   }
 
@@ -123,10 +129,10 @@ public final class UnityBannerAdPreloaderTest {
     UnityBannerAd unityBannerAd = unityBannerAdPreloader.pollAd(PRELOAD_ID, mockBannerAdCallback);
 
     assertThat(unityBannerAd).isNotNull();
-    when(mockBannerAd.getView(activity)).thenReturn(new View(activity));
 
     BannerAdRequest adRequest = new BannerAdRequest.Builder("adUnit", AdSize.BANNER).build();
     unityBannerAd.load(adRequest);
+    verify(mockAdViewWrapper).registerBannerAd(mockBannerAd, activity);
     verify(mockBannerAdCallback, timeout(1000)).onAdLoaded();
   }
 
