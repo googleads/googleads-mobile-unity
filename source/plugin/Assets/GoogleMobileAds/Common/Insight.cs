@@ -191,8 +191,7 @@ namespace GoogleMobileAds.Common
             SdkInitialized = 1,
             AdRequested = 2,
             AdLoaded = 3,
-            [Obsolete("Use CuiName.AdLoaded with Success = false instead.")]
-            AdFailedToLoad = 4,
+            // Value 4 (AdFailedToLoad) is reserved; use AdLoaded with Success = false.
             AdShown = 5,
             AdClosed = 6,
             AdClicked = 7,
