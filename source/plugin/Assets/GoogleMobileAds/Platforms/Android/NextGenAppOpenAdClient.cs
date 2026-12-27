@@ -75,6 +75,7 @@ namespace GoogleMobileAds.Android
         public void LoadAd(string adUnitID, AdRequest request)
         {
             _adUnitId = adUnitID;
+            NextGenUtils.CrashIfSdkNotInitialized();
             androidAppOpenAd.Call("load", NextGenUtils.GetAdRequestJavaObject(request, adUnitID));
         }
 

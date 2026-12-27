@@ -69,6 +69,7 @@ namespace GoogleMobileAds.Android
         public void Load(string adUnitId, AdRequest request, NativeAdOptions options)
         {
             _adUnitId = adUnitId;
+            NextGenUtils.CrashIfSdkNotInitialized();
             this.nativeOverlayAd.Call("loadAd",
                                       NextGenUtils.GetNativeAdRequestJavaObject(adUnitId, request, options, false));
         }

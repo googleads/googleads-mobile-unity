@@ -49,6 +49,7 @@ namespace GoogleMobileAds.Android
         public void LoadAd(string adUnitId, AdRequest request)
         {
             _adUnitId = adUnitId;
+            NextGenUtils.CrashIfSdkNotInitialized();
             this.androidPictureInPictureAd.Call(
                 "load", NextGenUtils.GetPictureInPictureAdRequestJavaObject(adUnitId, request));
         }
