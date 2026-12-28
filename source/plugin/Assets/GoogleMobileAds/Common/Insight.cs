@@ -201,6 +201,9 @@ namespace GoogleMobileAds.Common
             AdShowedFullScreenContent = 10,
             AdDismissedFullScreenContent = 11,
             UserEarnedReward = 12,
+            // The response info of a preloaded ad was peeked. `Success` is false if no ad was
+            // available.
+            AdPeeked = 13,
         }
 
         public enum AdFormat
@@ -247,6 +250,10 @@ namespace GoogleMobileAds.Common
 
         // The ad unit ID.
         public string AdUnitId;
+
+        // The publisher specified ID used to control preloading of ads. Only set for insights that
+        // are related to a preloader.
+        public string PreloadId;
 
         // The format of the ad.
         public AdFormat Format;
@@ -313,18 +320,19 @@ namespace GoogleMobileAds.Common
         {
             return string.Format(
                 "Insight[Name={0}, Success={1}, StartTimeEpochMillis={2}, AppId='{3}', " +
-                "AdUnitId='{4}', Format={5}, Platform={6}, Sdk='{7}', SdkVersion='{8}', " +
-                "RequestAgent='{9}', AppVersionName='{10}', UnityVersion='{11}', " +
-                "OSVersion='{12}', DeviceModel='{13}', Tags='{14}', " +
-                "Tracing[OperationName='{15}', Id='{16}', ParentId='{17}', " +
-                "DurationMillis={18}, HasEnded={19}], Details='{20}', " +
-                "AdapterClassName='{21}', MediationResponseId='{22}', " +
-                "ErrorCode='{23}', ErrorMessage='{24}']",
+                "AdUnitId='{4}', PreloadId='{5}', Format={6}, Platform={7}, Sdk='{8}', " +
+                "SdkVersion='{9}', RequestAgent='{10}', AppVersionName='{11}', " +
+                "UnityVersion='{12}', OSVersion='{13}', DeviceModel='{14}', Tags='{15}', " +
+                "Tracing[OperationName='{16}', Id='{17}', ParentId='{18}', " +
+                "DurationMillis={19}, HasEnded={20}], Details='{21}', " +
+                "AdapterClassName='{22}', MediationResponseId='{23}', " +
+                "ErrorCode='{24}', ErrorMessage='{25}']",
                 Name,
                 Success,
                 StartTimeEpochMillis,
                 AppId,
                 AdUnitId,
+                PreloadId,
                 Format,
                 Platform,
                 Sdk,
