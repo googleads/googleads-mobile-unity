@@ -65,9 +65,6 @@ namespace GoogleMobileAds.Ump.Unity
                 // Consent is only required when the user is not a child and is in regulated region.
                 DebugGeography[] unregulatedGeographies = {
                             DebugGeography.Disabled,
-#pragma warning disable 618
-                            DebugGeography.NotEEA,
-#pragma warning restore 618
                             DebugGeography.Other
                         };
                 if (request.TagForUnderAgeOfConsent ||

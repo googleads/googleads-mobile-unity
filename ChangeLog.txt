@@ -10,6 +10,7 @@ Version Next
 - Breaking change: Removed deprecated `TagForChildDirectedTreatment` and `TagForUnderAgeOfConsent` from `RequestConfiguration`. Use `AgeRestrictedTreatment` instead.
 - Breaking change: Removed deprecated `AdSize.SmartBanner` and `AdSize.Type.SmartBanner`. Use anchored adaptive banners instead.
 - Breaking change: Removed deprecated `MobileAds.RaiseAdEventsOnUnityMainThread`. Use `MobileAdsEventExecutor.ExecuteInUpdate()` for Unity main-thread synchronization instead.
+- Breaking change: Removed deprecated `DebugGeography.NotEEA`. Use `DebugGeography.Other` instead.
 
 **************
 Version 11.8.0

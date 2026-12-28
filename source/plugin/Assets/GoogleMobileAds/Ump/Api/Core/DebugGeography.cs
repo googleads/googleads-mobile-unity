@@ -30,13 +30,6 @@ namespace GoogleMobileAds.Ump.Api
         EEA = 1,
 
         /// <summary>
-        /// Geography appears as not in EEA for debug devices.
-        /// Deprecated. Use <see cref="DebugGeography.Other"/> instead.
-        /// </summary>
-        [System.Obsolete("Deprecated. Use DebugGeography.Other instead.")]
-        NotEEA = 2,
-
-        /// <summary>
         /// Geography appears as in a regulated US State for debug devices.
         /// </summary>
         RegulatedUSState = 3,
