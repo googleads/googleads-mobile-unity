@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Xml;
+using System.Xml.Linq;
 using UnityEditor.Android;
 
 namespace GoogleMobileAds.Editor {
@@ -37,22 +39,33 @@ namespace GoogleMobileAds.Editor {
     // webkit and error_prone_annotations dependencies in Apps using older AGP versions.
     private static readonly Version gmaAgpDowngradeVersion = new Version("8.1.0");
 
+    private static readonly XNamespace AndroidNamespace =
+        "http://schemas.android.com/apk/res/android";
+    private const string UnityPlayerActivityName = "com.unity3d.player.UnityPlayerActivity";
+    private const string UnityPlayerGameActivityName =
+        "com.unity3d.player.UnityPlayerGameActivity";
+    private const string UnityActivityMetaDataName = "unityplayer.UnityActivity";
+
     public void OnPostGenerateGradleAndroidProject(string path) {
       var settings = GoogleMobileAdsSettings.LoadInstance();
       ProcessGradleProject(path, settings.EnableKotlinXCoroutinesPackagingOption,
                            settings.EffectiveGmaAndroidSdk,
-                           GoogleMobileAds.Editor.Utils.AndroidGradlePluginVersion);
+                           GoogleMobileAds.Editor.Utils.AndroidGradlePluginVersion,
+                           settings.EnableAndroidHardwareAcceleration);
     }
 
     // Updates the unityLibrary and launcher build.gradle files in the exported Gradle project
-    // at `path` to apply the GMA plugin's Gradle scripts that match the given settings.
+    // at `path` to apply the GMA plugin's Gradle scripts that match the given settings, and
+    // optionally enables android:hardwareAccelerated="true" on the Unity activity in the
+    // generated AndroidManifest.xml files.
     //
     // The settings are passed in as parameters, rather than read from GoogleMobileAdsSettings,
     // so that this method can be unit tested without the Unity Editor (loading the settings
     // asset requires native Editor APIs such as AssetDatabase).
     internal void ProcessGradleProject(string path, bool enableKotlinXCoroutinesPackagingOption,
                                        GoogleMobileAdsSettings.GmaAndroidSdk gmaAndroidSdk,
-                                       Version agpVersion) {
+                                       Version agpVersion,
+                                       bool enableAndroidHardwareAcceleration = false) {
       var rootDirinfo = new DirectoryInfo(path);
       var rootPath = rootDirinfo.Parent.FullName;
       var gradleList = Directory.GetFiles(rootPath, "build.gradle", SearchOption.AllDirectories);
@@ -162,6 +175,66 @@ namespace GoogleMobileAds.Editor {
           File.WriteAllText(gradlepath, contents);
         }
       }
+
+      if (enableAndroidHardwareAcceleration) {
+        EnableHardwareAccelerationInManifest(
+            Path.Combine(path, "src", "main", "AndroidManifest.xml"));
+        EnableHardwareAccelerationInManifest(
+            Path.Combine(rootPath, "launcher", "src", "main", "AndroidManifest.xml"));
+      }
+    }
+
+    private static void EnableHardwareAccelerationInManifest(string manifestPath) {
+      if (!File.Exists(manifestPath)) {
+        return;
+      }
+
+      XDocument manifest;
+      var readerSettings = new XmlReaderSettings {
+        DtdProcessing = DtdProcessing.Prohibit,
+        XmlResolver = null
+      };
+      using (var reader = XmlReader.Create(manifestPath, readerSettings)) {
+        manifest = XDocument.Load(reader);
+      }
+
+      var application = manifest.Root?.Element("application");
+      if (application == null) {
+        return;
+      }
+
+      bool modified = false;
+      foreach (var activity in application.Elements("activity")) {
+        if (!IsUnityActivity(activity)) {
+          continue;
+        }
+        var hwAccelAttr = activity.Attribute(AndroidNamespace + "hardwareAccelerated");
+        if (hwAccelAttr == null ||
+            !string.Equals(hwAccelAttr.Value, "true", StringComparison.OrdinalIgnoreCase)) {
+          activity.SetAttributeValue(AndroidNamespace + "hardwareAccelerated", "true");
+          modified = true;
+        }
+      }
+
+      if (modified) {
+        manifest.Save(manifestPath);
+      }
+    }
+
+    private static bool IsUnityActivity(XElement activity) {
+      var name = activity.Attribute(AndroidNamespace + "name")?.Value;
+      if (name == UnityPlayerActivityName || name == UnityPlayerGameActivityName) {
+        return true;
+      }
+      foreach (var metaData in activity.Elements("meta-data")) {
+        var metaName = metaData.Attribute(AndroidNamespace + "name")?.Value;
+        var metaValue = metaData.Attribute(AndroidNamespace + "value")?.Value;
+        if (metaName == UnityActivityMetaDataName &&
+            string.Equals(metaValue, "true", StringComparison.OrdinalIgnoreCase)) {
+          return true;
+        }
+      }
+      return false;
     }
 
     private string DeleteLineContainingSubstring(string file, string substring) {

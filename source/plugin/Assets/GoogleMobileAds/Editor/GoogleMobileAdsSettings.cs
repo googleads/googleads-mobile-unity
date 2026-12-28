@@ -53,6 +53,9 @@ namespace GoogleMobileAds.Editor
     private bool enableKotlinXCoroutinesPackagingOption = true;
 
     [SerializeField]
+    private bool enableAndroidHardwareAcceleration = false;
+
+    [SerializeField]
     private bool enableGradleBuildPreProcessor = true;
 
     [SerializeField]
@@ -118,6 +121,13 @@ namespace GoogleMobileAds.Editor
       get { return enableKotlinXCoroutinesPackagingOption; }
 
       set { enableKotlinXCoroutinesPackagingOption = value; }
+    }
+
+    public bool EnableAndroidHardwareAcceleration
+    {
+      get { return enableAndroidHardwareAcceleration; }
+
+      set { enableAndroidHardwareAcceleration = value; }
     }
 
     public string GoogleMobileAdsIOSAppId

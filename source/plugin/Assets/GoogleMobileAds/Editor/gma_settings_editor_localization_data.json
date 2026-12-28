@@ -28,6 +28,14 @@
       "en": "Enable kotlinx.coroutines packaging option",
       "fr": "Activer l'option de packaging kotlinx.coroutines"
     },
+    "KEY_ENABLE_ANDROID_HARDWARE_ACCELERATION_HELPBOX": {
+      "en": "Sets android:hardwareAccelerated='true' on the Unity Android activity in the generated Gradle manifest. Required for Squeezeback background blur and rounded corners, and for hardware-accelerated native video ads.",
+      "fr": "Définit android:hardwareAccelerated='true' sur l'activité Android Unity dans le manifeste Gradle généré. Requis pour le flou d'arrière-plan et les coins arrondis des annonces Squeezeback, ainsi que pour les annonces vidéo natives avec accélération matérielle."
+    },
+    "KEY_ENABLE_ANDROID_HARDWARE_ACCELERATION_SETTING": {
+      "en": "Enable Android hardware acceleration",
+      "fr": "Activer l'accélération matérielle Android"
+    },
     "KEY_GMA_APP_ID_HELPBOX": {
       "en": "Google Mobile Ads App ID will look similar to this sample ID: ca-app-pub-3940256099942544~3347511713",
       "fr": "L'ID de votre application Google Mobile Ads sera similaire à cet exemple: ca-app-pub-3940256099942544~3347511713"
