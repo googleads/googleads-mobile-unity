@@ -103,18 +103,12 @@ namespace GoogleMobileAds.Api.AdManager
             client.CreateInterstitialAd();
             client.OnAdLoaded += () =>
             {
-                MobileAds.RaiseAction(() =>
-                {
-                    adLoadCallback(new AdManagerInterstitialAd(client), null);
-                });
+                adLoadCallback(new AdManagerInterstitialAd(client), null);
             };
             client.OnAdFailedToLoad += (error) =>
             {
                 var loadAdError = new LoadAdError(error.LoadAdErrorClient);
-                MobileAds.RaiseAction(() =>
-                {
-                    adLoadCallback(null, loadAdError);
-                });
+                adLoadCallback(null, loadAdError);
             };
             client.LoadAd(adUnitId, request);
         }
@@ -125,13 +119,10 @@ namespace GoogleMobileAds.Api.AdManager
 
             ((IAdManagerInterstitialClient)_client).OnAppEvent += (appEvent) =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAppEventReceived != null)
                 {
-                    if (OnAppEventReceived != null)
-                    {
-                        OnAppEventReceived(appEvent);
-                    }
-                });
+                    OnAppEventReceived(appEvent);
+                }
             };
         }
     }

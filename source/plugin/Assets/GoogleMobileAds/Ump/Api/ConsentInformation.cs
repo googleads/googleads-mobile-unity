@@ -105,19 +105,13 @@ namespace GoogleMobileAds.Ump.Api
             {
                 if (consentInfoUpdateCallback != null)
                 {
-                    GoogleMobileAds.Api.MobileAds.RaiseAction(() =>
-                    {
-                        consentInfoUpdateCallback(null);
-                    });
+                    consentInfoUpdateCallback(null);
                 }
             }, error =>
             {
                 if (consentInfoUpdateCallback != null)
                 {
-                    GoogleMobileAds.Api.MobileAds.RaiseAction(() =>
-                    {
-                        consentInfoUpdateCallback(error);
-                    });
+                    consentInfoUpdateCallback(error);
                 }
             });
         }

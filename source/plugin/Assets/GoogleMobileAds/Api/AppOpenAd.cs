@@ -154,18 +154,12 @@ namespace GoogleMobileAds.Api
             client.CreateAppOpenAd();
             client.OnAdLoaded += () =>
             {
-                MobileAds.RaiseAction(() =>
-                {
-                    adLoadCallback(new AppOpenAd(client), null);
-                });
+                adLoadCallback(new AppOpenAd(client), null);
             };
             client.OnAdFailedToLoad += (args) =>
             {
                 LoadAdError loadAdError = new LoadAdError(args.LoadAdErrorClient);
-                MobileAds.RaiseAction(() =>
-                {
-                    adLoadCallback(null, loadAdError);
-                });
+                adLoadCallback(null, loadAdError);
             };
             client.LoadAd(adUnitId, request);
         }
@@ -224,69 +218,51 @@ namespace GoogleMobileAds.Api
         {
             _client.OnAdClicked += () =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAdClicked != null)
                 {
-                    if (OnAdClicked != null)
-                    {
-                        OnAdClicked();
-                    }
-                });
+                    OnAdClicked();
+                }
             };
 
             _client.OnAdDidDismissFullScreenContent += () =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAdFullScreenContentClosed != null)
                 {
-                    if (OnAdFullScreenContentClosed != null)
-                    {
-                        OnAdFullScreenContentClosed();
-                    }
-                });
+                    OnAdFullScreenContentClosed();
+                }
             };
 
             _client.OnAdDidPresentFullScreenContent += () =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAdFullScreenContentOpened != null)
                 {
-                    if (OnAdFullScreenContentOpened != null)
-                    {
-                        OnAdFullScreenContentOpened();
-                    }
-                });
+                    OnAdFullScreenContentOpened();
+                }
             };
 
             _client.OnAdDidRecordImpression += () =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAdImpressionRecorded != null)
                 {
-                    if (OnAdImpressionRecorded != null)
-                    {
-                        OnAdImpressionRecorded();
-                    }
-                });
+                    OnAdImpressionRecorded();
+                }
             };
 
             _client.OnAdFailedToPresentFullScreenContent += (error) =>
             {
                 AdError adError = new AdError(error.AdErrorClient);
-                MobileAds.RaiseAction(() =>
+                if (OnAdFullScreenContentFailed != null)
                 {
-                    if (OnAdFullScreenContentFailed != null)
-                    {
-                        OnAdFullScreenContentFailed(adError);
-                    }
-                });
+                    OnAdFullScreenContentFailed(adError);
+                }
             };
 
             _client.OnPaidEvent += (adValue) =>
             {
-                MobileAds.RaiseAction(() =>
+                if (OnAdPaid != null)
                 {
-                    if (OnAdPaid != null)
-                    {
-                        OnAdPaid(adValue);
-                    }
-                });
+                    OnAdPaid(adValue);
+                }
             };
         }
     }

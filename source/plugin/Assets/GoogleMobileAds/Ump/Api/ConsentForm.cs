@@ -43,19 +43,13 @@ namespace GoogleMobileAds.Ump.Api
             {
                 if (formLoadCallback != null)
                 {
-                    GoogleMobileAds.Api.MobileAds.RaiseAction(() =>
-                    {
-                        formLoadCallback(new ConsentForm(client), null);
-                    });
+                    formLoadCallback(new ConsentForm(client), null);
                 }
             }, error =>
             {
                 if (formLoadCallback != null)
                 {
-                    GoogleMobileAds.Api.MobileAds.RaiseAction(() =>
-                    {
-                        formLoadCallback(null, error);
-                    });
+                    formLoadCallback(null, error);
                 }
             });
         }
@@ -70,10 +64,7 @@ namespace GoogleMobileAds.Ump.Api
             {
                 if (onDismissed != null)
                 {
-                    GoogleMobileAds.Api.MobileAds.RaiseAction(() =>
-                    {
-                        onDismissed(error);
-                    });
+                    onDismissed(error);
                 }
             });
         }
@@ -90,10 +81,7 @@ namespace GoogleMobileAds.Ump.Api
             {
                 if (onDismissed != null)
                 {
-                    GoogleMobileAds.Api.MobileAds.RaiseAction(() =>
-                    {
-                        onDismissed(error);
-                    });
+                    onDismissed(error);
                 }
             });
         }
@@ -110,10 +98,7 @@ namespace GoogleMobileAds.Ump.Api
             {
                 if (onDismissed != null)
                 {
-                    GoogleMobileAds.Api.MobileAds.RaiseAction(() =>
-                    {
-                        onDismissed(error);
-                    });
+                    onDismissed(error);
                 }
             });
         }
