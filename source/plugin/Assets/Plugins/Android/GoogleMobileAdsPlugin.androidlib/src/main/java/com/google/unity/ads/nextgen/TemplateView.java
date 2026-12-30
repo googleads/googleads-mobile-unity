@@ -37,7 +37,6 @@ import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd;
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView;
 import com.google.unity.ads.R;
 
-/** Forked TemplateView for Nextgen SDK (Decagon). */
 public final class TemplateView extends FrameLayout {
 
   private static final String TAG = TemplateView.class.getSimpleName();
